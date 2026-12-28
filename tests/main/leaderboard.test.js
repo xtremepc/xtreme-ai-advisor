@@ -1,0 +1,88 @@
+import { describe, it, expect, vi } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import { loadLeaderboard, cachedLeaderboard } from '../../src/main/leaderboard.js';
+
+const fx = (name) => JSON.parse(fs.readFileSync(path.join(__dirname, '../fixtures/lb', `${name}.json`), 'utf8'));
+const memStore = () => {
+  const data = {};
+  return { get: (k) => (k in data ? structuredClone(data[k]) : undefined), set: (k, v) => { data[k] = structuredClone(v); }, data };
+};
+const HOUR = 3600_000;
+// fetch finto: serve i tre file (o le versioni modificate in `over`) in base al nome nell'indirizzo.
+const server = (over = {}) => vi.fn(async (url) => {
+  const name = /\/(index|results|speed)\.json$/.exec(url)[1];
+  const body = over[name] ?? fx(name);
+  return { ok: true, status: 200, url, text: async () => (typeof body === 'string' ? body : JSON.stringify(body)) };
+});
+
+describe('loadLeaderboard', () => {
+  it('scarta la riga API e quella senza file_gb; tiene la più alta per stesso base_model+quant', async () => {
+    const out = await loadLeaderboard({ fetch: server(), store: memStore(), now: 1000 });
+    expect(out.fetchedAt).toBe(1000);
+    const models = out.rows.map((r) => r.model);
+    expect(models).not.toContain('Qwen4 FP8 (API, xhigh)');
+    expect(models).not.toContain('Qwen4 NVFP4 (vLLM, high)');
+    // Qwen4-35B-A3B UD-Q4_K_XL: due righe (59.2 e 59.3) → resta la 59.3
+    const q4 = out.rows.filter((r) => r.baseModel === 'Qwen4-35B-A3B' && r.quant === 'UD-Q4_K_XL');
+    expect(q4).toHaveLength(1);
+    expect(q4[0]).toMatchObject({ key: 'ablit-q4', index: 59.3 });
+    expect(out.rows).toHaveLength(3);
+  });
+  it('forma delle righe e tokS da speed.json per key', async () => {
+    const out = await loadLeaderboard({ fetch: server(), store: memStore(), now: 1 });
+    const ink = out.rows.find((r) => r.key === 'inkling-q4');
+    expect(ink).toEqual({
+      key: 'inkling-q4', model: 'Inkling 2 Mini UD-Q4_K_XL (llama.cpp, high)', baseModel: 'Inkling 2 Mini', quant: 'UD-Q4_K_XL',
+      fileGb: 17.63, minVramGb: 23, minUnifiedGb: 23.5, index: 45.6, rank: ink.rank, tokS: 37.1,
+    });
+    expect(out.rows.find((r) => r.key === 'qwen4-q2').tokS).toBe(85.1);
+  });
+  it('senza riga in speed.json → tokS null', async () => {
+    const speed = fx('speed'); speed.rows = speed.rows.filter((r) => r.key !== 'inkling-q4');
+    const out = await loadLeaderboard({ fetch: server({ speed }), store: memStore(), now: 1 });
+    expect(out.rows.find((r) => r.key === 'inkling-q4').tokS).toBeNull();
+  });
+  it('riga di results senza riga in index → scartata', async () => {
+    const index = fx('index'); index.rows = index.rows.filter((r) => r.key !== 'qwen4-q2');
+    const out = await loadLeaderboard({ fetch: server({ index }), store: memStore(), now: 1 });
+    expect(out.rows.map((r) => r.key)).not.toContain('qwen4-q2');
+  });
+  it('results.json senza il campo min_vram_gb → null e cache buona intatta', async () => {
+    const store = memStore();
+    await loadLeaderboard({ fetch: server(), store, now: 0 });
+    const results = fx('results');
+    for (const r of results.rows) delete r.min_vram_gb;
+    const out = await loadLeaderboard({ fetch: server({ results }), store, now: 7 * HOUR });
+    expect(out).toBeNull();
+    expect(store.data.leaderboardCache.fetchedAt).toBe(0);
+    expect(cachedLeaderboard(store).rows).toHaveLength(3);
+  });
+  it('HTML, JSON troncato o righe mancanti → null', async () => {
+    expect(await loadLeaderboard({ fetch: server({ index: '<html>no</html>' }), store: memStore(), now: 1 })).toBeNull();
+    expect(await loadLeaderboard({ fetch: server({ speed: '{"rows":[' }), store: memStore(), now: 1 })).toBeNull();
+    expect(await loadLeaderboard({ fetch: server({ results: { data: [] } }), store: memStore(), now: 1 })).toBeNull();
+  });
+  it('rete giù → null', async () => {
+    const fetch = vi.fn(async () => { throw new Error('offline'); });
+    expect(await loadLeaderboard({ fetch, store: memStore(), now: 1 })).toBeNull();
+  });
+  it('seconda chiamata entro 6 ore → nessuna richiesta; dopo 6 ore sì', async () => {
+    const store = memStore();
+    const fetch = server();
+    await loadLeaderboard({ fetch, store, now: 0 });
+    expect(fetch).toHaveBeenCalledTimes(3);
+    const again = await loadLeaderboard({ fetch, store, now: 6 * HOUR - 1 });
+    expect(fetch).toHaveBeenCalledTimes(3);
+    expect(again.rows).toHaveLength(3);
+    await loadLeaderboard({ fetch, store, now: 6 * HOUR });
+    expect(fetch).toHaveBeenCalledTimes(6);
+  });
+  it('richieste solo ai tre file della classifica', async () => {
+    const fetch = server();
+    await loadLeaderboard({ fetch, store: memStore(), now: 1 });
+    expect(fetch.mock.calls.map((c) => c[0]).sort()).toEqual(['index', 'results', 'speed'].map(
+      (n) => `https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard/resolve/main/${n}.json`,
+    ));
+  });
+});

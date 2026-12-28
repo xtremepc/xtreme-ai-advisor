@@ -6,6 +6,7 @@ const { isAllowedExternal } = require('./links');
 const { createStore } = require('./store');
 const { createFake } = require('./fake');
 const { detectHardware } = require('./hardware');
+const { createUpdater } = require('./updates');
 
 app.setPath('userData', resolveDataDir({
   platform: process.platform,
@@ -116,7 +117,19 @@ if (!app.requestSingleInstanceLock()) {
     // Dati veri: l'hardware si legge una sola volta per sessione.
     let profilePromise = null;
     const realSources = { getProfile: () => (profilePromise ||= detectHardware()) };
-    registerAppIpc({ store, sources: fakeMode ? createFake() : realSources });
+    // Avviso di nuova versione: https://xtremepc.it/ai-advisor/version.json, al massimo una volta al giorno.
+    // Con i dati finti niente rete.
+    const updater = createUpdater({
+      fetch: globalThis.fetch,
+      currentVersion: app.getVersion(),
+      getLastCheck: () => store.get('lastUpdateCheck') ?? 0,
+      setLastCheck: (v) => store.set('lastUpdateCheck', v),
+      getSaved: () => store.get('lastUpdate') ?? null,
+      setSaved: (v) => store.set('lastUpdate', v),
+      offline: fakeMode,
+      headers: { 'User-Agent': `XtremeAIAdvisor/${app.getVersion()}` },
+    });
+    registerAppIpc({ store, sources: fakeMode ? createFake() : realSources, updater });
     // Nessun permesso alla pagina (microfono, posizione, notifiche...): non ne serve nessuno.
     session.defaultSession.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
     createWindow();

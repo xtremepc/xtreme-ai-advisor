@@ -1,0 +1,34 @@
+{
+  "rows": [
+    {
+      "key": "qwen4-q4",
+      "model": "Qwen4 UD-Q4_K_XL (llama.cpp, high)",
+      "tok_s": 77.2
+    },
+    {
+      "key": "ablit-q4",
+      "model": "Qwen4 Abliterated UD-Q4_K_XL (llama.cpp, high)",
+      "tok_s": 78.4
+    },
+    {
+      "key": "qwen4-q2",
+      "model": "Qwen4 UD-Q2_K_XL (llama.cpp, high)",
+      "tok_s": 85.1
+    },
+    {
+      "key": "inkling-q4",
+      "model": "Inkling 2 Mini UD-Q4_K_XL (llama.cpp, high)",
+      "tok_s": 37.1
+    },
+    {
+      "key": "api-qwen4-xhigh2",
+      "model": "Qwen4 FP8 (API, xhigh)",
+      "tok_s": 290.3
+    },
+    {
+      "key": "nvfp4",
+      "model": "Qwen4 NVFP4 (vLLM, high)",
+      "tok_s": 116.2
+    }
+  ]
+}

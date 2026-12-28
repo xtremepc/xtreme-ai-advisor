@@ -16,15 +16,18 @@ function sanitizePrefs(p) {
   return { language: LANGS.includes(raw.language) ? raw.language : null };
 }
 
-// Canali dell'app. getProfile, getData, refresh, checkUpdate e readLicense sono ancora vuoti (null):
+// Canali dell'app. getProfile, getData, refresh e readLicense sono ancora vuoti (null):
 // li riempiono i task successivi. sources = { getProfile, getData } sostituisce gli stub (dati finti).
-function registerAppIpc({ store, sources = {} }) {
+function registerAppIpc({ store, sources = {}, updater = null }) {
   const stub = async () => null;
   registerIpc({
     getProfile: sources.getProfile || stub,
     getData: sources.getData || stub,
     refresh: stub,
-    checkUpdate: stub,
+    checkUpdate: async () => {
+      if (!updater) return null;
+      try { return await updater.check(); } catch { return null; }
+    },
     readLicense: stub,
     version: () => app.getVersion(),
     getPrefs: () => sanitizePrefs({ language: store.get('language') }),

@@ -1,1 +1,171 @@
-{"schema":1,"updated":"2026-12-28","categories":[],"models":[],"_prova":true}
+{
+  "schema": 1,
+  "updated": "2026-12-28",
+  "_prova": true,
+  "categories": [
+    {
+      "id": "agents",
+      "name": {
+        "it": "Agenti e codice",
+        "en": "Agents and code"
+      },
+      "text": true
+    },
+    {
+      "id": "chat",
+      "name": {
+        "it": "Chat",
+        "en": "Chat"
+      },
+      "text": true
+    },
+    {
+      "id": "vision",
+      "name": {
+        "it": "Visione",
+        "en": "Vision"
+      },
+      "text": true
+    },
+    {
+      "id": "image",
+      "name": {
+        "it": "Immagini",
+        "en": "Images"
+      },
+      "text": false
+    },
+    {
+      "id": "video",
+      "name": {
+        "it": "Video",
+        "en": "Video"
+      },
+      "text": false
+    },
+    {
+      "id": "voice",
+      "name": {
+        "it": "Voce",
+        "en": "Voice"
+      },
+      "text": false
+    }
+  ],
+  "models": [
+    {
+      "id": "prova-agent",
+      "name": "Modello di prova agenti",
+      "categories": [
+        "agents",
+        "chat"
+      ],
+      "hfRepo": "example-org/prova-agent",
+      "license": "apache-2.0",
+      "commercial": true,
+      "apps": [
+        "LM Studio"
+      ],
+      "note": {
+        "it": "Modello di prova.",
+        "en": "Test model."
+      },
+      "scoreSource": {
+        "name": "prova",
+        "url": "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard",
+        "date": "2026-12-28"
+      },
+      "variants": [
+        {
+          "quant": "Q4_K_M",
+          "file": "prova-agent-Q4_K_M.gguf",
+          "fileGb": 8.5,
+          "minVramGb": 10,
+          "minUnifiedGb": 11,
+          "score": null,
+          "estimate": true,
+          "lbKey": null
+        },
+        {
+          "quant": "Q8_0",
+          "file": "prova-agent-Q8_0.gguf",
+          "fileGb": 15,
+          "minVramGb": 17,
+          "minUnifiedGb": 18,
+          "score": null,
+          "estimate": true,
+          "lbKey": null
+        }
+      ]
+    },
+    {
+      "id": "prova-chat",
+      "name": "Modello di prova chat",
+      "categories": [
+        "chat",
+        "vision"
+      ],
+      "hfRepo": "example-org/prova-chat",
+      "license": "apache-2.0",
+      "commercial": true,
+      "apps": [
+        "LM Studio"
+      ],
+      "note": {
+        "it": "Modello di prova.",
+        "en": "Test model."
+      },
+      "scoreSource": {
+        "name": "prova",
+        "url": "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard",
+        "date": "2026-12-28"
+      },
+      "variants": [
+        {
+          "quant": "Q4_K_M",
+          "file": "prova-chat-Q4_K_M.gguf",
+          "fileGb": 4.2,
+          "minVramGb": 6,
+          "minUnifiedGb": 6.5,
+          "score": null,
+          "estimate": true,
+          "lbKey": null
+        }
+      ]
+    },
+    {
+      "id": "prova-image",
+      "name": "Modello di prova immagini",
+      "categories": [
+        "image"
+      ],
+      "hfRepo": "example-org/prova-image",
+      "license": "apache-2.0",
+      "commercial": true,
+      "apps": [
+        "LM Studio"
+      ],
+      "note": {
+        "it": "Modello di prova.",
+        "en": "Test model."
+      },
+      "scoreSource": {
+        "name": "prova",
+        "url": "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard",
+        "date": "2026-12-28"
+      },
+      "variants": [
+        {
+          "quant": "fp8",
+          "file": "prova-image-fp8.safetensors",
+          "fileGb": 12,
+          "minVramGb": 14,
+          "minUnifiedGb": 15,
+          "score": null,
+          "estimate": true,
+          "lbKey": null
+        }
+      ]
+    }
+  ]
+}

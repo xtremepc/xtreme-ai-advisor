@@ -1,0 +1,58 @@
+{
+  "rows": [
+    {
+      "model": "Qwen4 UD-Q4_K_XL (llama.cpp, high)",
+      "base_model": "Qwen4-35B-A3B",
+      "quant": "UD-Q4_K_XL",
+      "engine": "llama.cpp",
+      "file_gb": 36.24,
+      "min_vram_gb": 31.6,
+      "min_unified_gb": 43.4
+    },
+    {
+      "model": "Qwen4 Abliterated UD-Q4_K_XL (llama.cpp, high)",
+      "base_model": "Qwen4-35B-A3B",
+      "quant": "UD-Q4_K_XL",
+      "engine": "llama.cpp",
+      "file_gb": 36.24,
+      "min_vram_gb": 31.6,
+      "min_unified_gb": 43.4
+    },
+    {
+      "model": "Qwen4 UD-Q2_K_XL (llama.cpp, high)",
+      "base_model": "Qwen4-35B-A3B",
+      "quant": "UD-Q2_K_XL",
+      "engine": "llama.cpp",
+      "file_gb": 27.68,
+      "min_vram_gb": 23.1,
+      "min_unified_gb": 34.9
+    },
+    {
+      "model": "Inkling 2 Mini UD-Q4_K_XL (llama.cpp, high)",
+      "base_model": "Inkling 2 Mini",
+      "quant": "UD-Q4_K_XL",
+      "engine": "llama.cpp",
+      "file_gb": 17.63,
+      "min_vram_gb": 23.0,
+      "min_unified_gb": 23.5
+    },
+    {
+      "model": "Qwen4 FP8 (API, xhigh)",
+      "base_model": "Qwen4-35B-A3B",
+      "quant": "FP8",
+      "engine": "API",
+      "file_gb": null,
+      "min_vram_gb": null,
+      "min_unified_gb": null
+    },
+    {
+      "model": "Qwen4 NVFP4 (vLLM, high)",
+      "base_model": "Qwen4-35B-A3B",
+      "quant": "NVFP4",
+      "engine": "vLLM",
+      "file_gb": null,
+      "min_vram_gb": null,
+      "min_unified_gb": null
+    }
+  ]
+}
