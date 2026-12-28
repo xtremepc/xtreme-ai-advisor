@@ -16,14 +16,14 @@ function sanitizePrefs(p) {
   return { language: LANGS.includes(raw.language) ? raw.language : null };
 }
 
-// Canali dell'app. getProfile, getData, refresh e readLicense sono ancora vuoti (null):
-// li riempiono i task successivi. sources = { getProfile, getData } sostituisce gli stub (dati finti).
+// Canali dell'app. readLicense è ancora vuoto (null): lo riempie un task successivo.
+// sources = { getProfile, getData, refresh } sostituisce gli stub (dati veri o finti).
 function registerAppIpc({ store, sources = {}, updater = null }) {
   const stub = async () => null;
   registerIpc({
     getProfile: sources.getProfile || stub,
     getData: sources.getData || stub,
-    refresh: stub,
+    refresh: sources.refresh || stub,
     checkUpdate: async () => {
       if (!updater) return null;
       try { return await updater.check(); } catch { return null; }

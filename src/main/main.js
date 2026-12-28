@@ -1,12 +1,16 @@
 const path = require('node:path');
 const { app, BrowserWindow, Menu, session, shell } = require('electron');
-const { resolveDataDir } = require('./paths');
+const { resolveDataDir, resolveBundledData } = require('./paths');
 const { registerAppIpc } = require('./ipc');
 const { isAllowedExternal } = require('./links');
 const { createStore } = require('./store');
 const { createFake } = require('./fake');
 const { detectHardware } = require('./hardware');
 const { createUpdater } = require('./updates');
+const { createAdvisor } = require('./advisor');
+const { loadCatalog } = require('./catalog');
+const { loadLeaderboard } = require('./leaderboard');
+const { loadHfStats } = require('./hfstats');
 
 app.setPath('userData', resolveDataDir({
   platform: process.platform,
@@ -114,9 +118,19 @@ if (!app.requestSingleInstanceLock()) {
     // Dati finti solo in sviluppo: l'app impacchettata li ignora. Preferenze a parte, per non toccare le vere.
     const fakeMode = !app.isPackaged && process.env.XA_FAKE_DATA === '1';
     const store = createStore(path.join(app.getPath('userData'), fakeMode ? 'prefs-fake.json' : 'prefs.json'));
-    // Dati veri: l'hardware si legge una sola volta per sessione.
-    let profilePromise = null;
-    const realSources = { getProfile: () => (profilePromise ||= detectHardware()) };
+    // Dati veri: hardware (una volta per sessione), catalogo, classifica e statistiche Hugging Face.
+    const fetchOpts = { fetch: globalThis.fetch, store };
+    const bundledPath = path.join(resolveBundledData({
+      isPackaged: app.isPackaged, resourcesPath: process.resourcesPath, appRoot: path.join(__dirname, '..', '..'),
+    }), 'catalogo.json');
+    const realSources = createAdvisor({
+      detect: () => detectHardware(),
+      loaders: {
+        catalog: () => loadCatalog({ ...fetchOpts, bundledPath }),
+        leaderboard: () => loadLeaderboard(fetchOpts),
+        hfStats: (repos) => loadHfStats(repos, fetchOpts),
+      },
+    });
     // Avviso di nuova versione: https://xtremepc.it/ai-advisor/version.json, al massimo una volta al giorno.
     // Con i dati finti niente rete.
     const updater = createUpdater({

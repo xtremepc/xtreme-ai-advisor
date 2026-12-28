@@ -1,0 +1,187 @@
+import { createRequire } from 'node:module';
+import { describe, it, expect } from 'vitest';
+
+const require = createRequire(import.meta.url);
+const { memoryBudget } = require('../../src/shared/budget');
+const { buildCandidates, recommend } = require('../../src/shared/recommend');
+
+const CATS = [
+  { id: 'agents', name: { it: 'a', en: 'a' }, text: true },
+  { id: 'chat', name: { it: 'c', en: 'c' }, text: true },
+  { id: 'vision', name: { it: 'v', en: 'v' }, text: true },
+  { id: 'image', name: { it: 'i', en: 'i' }, text: false },
+  { id: 'video', name: { it: 'vd', en: 'vd' }, text: false },
+  { id: 'voice', name: { it: 'vo', en: 'vo' }, text: false },
+];
+const variant = (quant, fileGb, minVramGb, score, lbKey = null, minUnifiedGb = minVramGb + 1) =>
+  ({ quant, file: `${quant}.gguf`, fileGb, minVramGb, minUnifiedGb, score, estimate: false, lbKey });
+const model = (id, categories, variants) => ({
+  id, name: id, categories, hfRepo: `org/${id}`, license: 'mit', commercial: true, apps: [], note: { it: 'n', en: 'n' },
+  scoreSource: { name: 's', url: 'https://huggingface.co/x', date: '2026-12-28' }, variants,
+});
+const CATALOG = {
+  schema: 1, updated: '2026-12-28', categories: CATS,
+  models: [
+    model('small-chat', ['chat', 'agents'], [variant('Q4', 2, 3, 30), variant('Q8', 4, 5, 33)]),
+    model('mid-chat', ['chat', 'vision'], [variant('Q4', 8, 10, 50), variant('Q8', 14, 16, 55)]),
+    model('img-sd', ['image'], [variant('fp8', 6, 8, 70)]),
+    model('img-flux', ['image'], [variant('fp8', 12, 14, 90)]),
+    model('vid-big', ['video'], [variant('fp8', 20, 24, 80)]),
+    model('voice-tts', ['voice'], [variant('fp16', 1, 2, 60)]),
+    model('unscored', ['chat'], [variant('Q4', 1, 1, null)]),
+  ],
+};
+const LB = [
+  { key: 'k-big', model: 'Big Q4', baseModel: 'Big Model', quant: 'Q4', fileGb: 20, minVramGb: 22, minUnifiedGb: 24, index: 60, rank: 5, tokS: 30 },
+  { key: 'k-mid', model: 'Mid Q4', baseModel: 'Mid Model', quant: 'Q4', fileGb: 9, minVramGb: 11, minUnifiedGb: 12, index: 45, rank: 40, tokS: 50 },
+];
+const run = (profile, { lb = LB, stats = new Map(), catalog = CATALOG } = {}) => {
+  const budget = memoryBudget(profile);
+  return recommend(buildCandidates(catalog, lb, stats), budget, { diskFreeGb: profile.diskFreeGb, categories: catalog.categories });
+};
+const pc = (over) => ({ os: { platform: 'win32' }, ramGb: 32, gpus: [], apple: { silicon: false, unifiedGb: null }, diskFreeGb: 500, notes: [], ...over });
+const nv = (vramGb, ramGb = 32, diskFreeGb = 500) => pc({ ramGb, diskFreeGb, gpus: [{ vendor: 'nvidia', model: 'RTX', vramGb, dedicated: true, source: 'nvidia-smi' }] });
+const ids = (picks) => picks.map((p) => p.model.id);
+
+describe('buildCandidates', () => {
+  it('la classifica sovrascrive memoria e dà punteggio leaderboard; senza abbinamento resta catalogo', () => {
+    const cat = structuredClone(CATALOG);
+    cat.models[0].variants[0].lbKey = 'k-mid';
+    const c = buildCandidates(cat, LB, new Map());
+    const matched = c.find((x) => x.model.id === 'small-chat' && x.variant.quant === 'Q4');
+    expect(matched).toMatchObject({ scoreKind: 'leaderboard', score: 45, lbIndex: 45, lbRank: 40, tokS: 50 });
+    expect(matched.variant).toMatchObject({ fileGb: 9, minVramGb: 11, minUnifiedGb: 12 });
+    const plain = c.find((x) => x.model.id === 'small-chat' && x.variant.quant === 'Q8');
+    expect(plain).toMatchObject({ scoreKind: 'catalog', score: 33, lbIndex: null });
+  });
+  it('righe senza abbinamento → candidati agents isNew con link di ricerca', () => {
+    const c = buildCandidates(CATALOG, LB, new Map());
+    const nw = c.filter((x) => x.model.isNew);
+    expect(nw).toHaveLength(2);
+    expect(nw[0].model).toMatchObject({
+      name: 'Big Model', categories: ['agents'], hfRepo: null,
+      searchUrl: 'https://huggingface.co/models?search=Big%20Model&other=gguf',
+    });
+    expect(nw[0]).toMatchObject({ scoreKind: 'leaderboard', score: 60, categories: ['agents'] });
+  });
+  it('riga abbinata non diventa anche un candidato nuovo', () => {
+    const cat = structuredClone(CATALOG);
+    cat.models[0].variants[0].lbKey = 'k-mid';
+    expect(buildCandidates(cat, LB, new Map()).filter((x) => x.model.isNew)).toHaveLength(1);
+  });
+  it('hfStats.gone esclude il modello; una voce assente no', () => {
+    const stats = new Map([['org/small-chat', { downloads: null, likes: null, lastModified: null, gone: true }]]);
+    const c = buildCandidates(CATALOG, [], stats);
+    expect(c.some((x) => x.model.id === 'small-chat')).toBe(false);
+    expect(c.some((x) => x.model.id === 'mid-chat')).toBe(true);
+  });
+  it('senza classifica (null/vuota) solo catalogo', () => {
+    expect(buildCandidates(CATALOG, null, null).some((x) => x.model.isNew)).toBe(false);
+  });
+});
+
+describe('recommend', () => {
+  it('vince il punteggio più alto tra le ok; una sola variante per modello', () => {
+    const r = run(nv(16), { lb: [] });
+    expect(r.chat.best).toMatchObject({ model: { id: 'mid-chat' }, variant: { quant: 'Q8' }, fit: 'ok', scoreKind: 'catalog' });
+    expect(ids(r.chat.all).filter((i) => i === 'mid-chat')).toHaveLength(1);
+    expect(ids(r.chat.alternatives)).toEqual(['small-chat']);
+  });
+  it('limite: variante più pesante non ci sta, vince la più leggera dello stesso modello', () => {
+    const r = run(nv(10), { lb: [] });
+    expect(r.chat.best.variant.quant).toBe('Q4');
+    expect(r.chat.best.model.id).toBe('mid-chat');
+  });
+  it('parità di punteggio → la più leggera', () => {
+    const cat = structuredClone(CATALOG);
+    cat.models = [model('tie-a', ['chat'], [variant('Q4', 8, 10, 40)]), model('tie-b', ['chat'], [variant('Q4', 5, 7, 40)])];
+    const r = run(nv(16), { lb: [], catalog: cat });
+    expect(ids([r.chat.best, ...r.chat.alternatives])).toEqual(['tie-b', 'tie-a']);
+  });
+  it('slowOnly e none, categoria per categoria', () => {
+    const r = run(nv(8, 32), { lb: [] });
+    expect(r.vision.reason).toBe('slowOnly');
+    expect(r.vision.best).toMatchObject({ fit: 'slow', model: { id: 'mid-chat' } });
+    expect(r.image.reason).toBe('ok'); // img-sd serve 8
+    expect(r.video).toMatchObject({ reason: 'none', best: null, alternatives: [] });
+    expect(r.video.all[0]).toMatchObject({ fit: 'no' }); // mai lista muta: il modello c'è, con esito «no»
+  });
+  it('varianti senza punteggio non entrano mai', () => {
+    const r = run(nv(24), { lb: [] });
+    expect(ids(r.chat.all)).not.toContain('unscored');
+  });
+  it('categoria del catalogo senza candidati → none', () => {
+    const cat = structuredClone(CATALOG);
+    cat.models = cat.models.filter((m) => !m.categories.includes('voice'));
+    expect(run(nv(24), { lb: [], catalog: cat }).voice).toEqual({ best: null, alternatives: [], all: [], reason: 'none' });
+  });
+  it('agents: un modello della classifica ci sta → i piccoli del catalogo non compaiono in best/alternatives', () => {
+    const r = run(nv(12)); // mid (11) ci sta; big (22) no
+    expect(r.agents.best).toMatchObject({ model: { name: 'Mid Model', isNew: true }, scoreKind: 'leaderboard', score: 45 });
+    expect(r.agents.alternatives).toEqual([]);
+    expect(ids(r.agents.all)).toContain('small-chat'); // ma restano in all
+  });
+  it('agents: nessun modello della classifica ci sta → i piccoli del catalogo per score', () => {
+    const r = run(nv(6)); // mid 11, big 22: nemmeno slow? slowGb = 6+16 = 22 → big slow, ma il catalogo ok vince
+    expect(r.agents.reason).toBe('ok');
+    expect(r.agents.best).toMatchObject({ model: { id: 'small-chat' }, scoreKind: 'catalog', variant: { quant: 'Q8' } });
+  });
+  it('agents: classifica solo slow e catalogo ok → catalogo; nulla ok → slow della classifica', () => {
+    const r = run(nv(2, 32)); // catalogo: small-chat Q4 serve 3 → no; slowGb 18; mid 11 slow, big 22 no
+    expect(r.agents.reason).toBe('slowOnly');
+    expect(r.agents.best).toMatchObject({ fit: 'slow', model: { name: 'Mid Model' } });
+  });
+  it('file più grande del disco libero → diskOk false ma resta consigliato; null se disco ignoto', () => {
+    const r = run(nv(16, 32, 5), { lb: [] });
+    expect(r.chat.best).toMatchObject({ model: { id: 'mid-chat' }, diskOk: false });
+    expect(r.chat.alternatives[0]).toMatchObject({ model: { id: 'small-chat' }, diskOk: true });
+    expect(run(nv(16, 32, null), { lb: [] }).chat.best.diskOk).toBeNull();
+  });
+  it('alternatives al massimo 2', () => {
+    const cat = structuredClone(CATALOG);
+    cat.models = [1, 2, 3, 4].map((n) => model(`m${n}`, ['chat'], [variant('Q4', n, n, 10 * n)]));
+    const r = run(nv(16), { lb: [], catalog: cat });
+    expect(ids([r.chat.best, ...r.chat.alternatives])).toEqual(['m4', 'm3', 'm2']);
+    expect(r.chat.all).toHaveLength(4);
+  });
+});
+
+describe('Review Focus con profili completi', () => {
+  it('1: PC con 8 GB e Intel integrata → consiglio in ogni categoria di testo e «nessun adatto» dove non c è', () => {
+    const profile = pc({
+      ramGb: 8, diskFreeGb: 120,
+      gpus: [{ vendor: 'intel', model: 'Intel UHD Graphics 770', vramGb: null, dedicated: false, source: null }],
+      notes: ['hw.vramUnknown'],
+    });
+    const r = run(profile); // budget 4 GB
+    for (const id of ['agents', 'chat', 'vision']) {
+      // vision: solo mid-chat (10 GB): non c'è un consiglio e va detto, non una lista vuota muta
+      expect(r[id].all.length).toBeGreaterThan(0);
+    }
+    expect(r.chat.best).toMatchObject({ model: { id: 'small-chat' }, fit: 'ok' });
+    expect(r.agents.best).toMatchObject({ model: { id: 'small-chat' }, scoreKind: 'catalog' });
+    expect(r.vision).toMatchObject({ best: null, reason: 'none' });
+    expect(r.video).toMatchObject({ best: null, reason: 'none' });
+    expect(r.video.all.length).toBeGreaterThan(0);
+    expect(r.image).toMatchObject({ best: null, reason: 'none' }); // 8 GB per l'immagine > 4
+    expect(r.voice.best).toMatchObject({ model: { id: 'voice-tts' } });
+  });
+  it('5: Mac con 8 GB → budget ≈ 3,3 GB, oltre non «Ci sta»', () => {
+    const profile = pc({
+      os: { platform: 'darwin' }, ramGb: 8, apple: { silicon: true, unifiedGb: 8 },
+      gpus: [{ vendor: 'apple', model: 'Apple M1', vramGb: null, dedicated: false, source: null }],
+    });
+    const budget = memoryBudget(profile);
+    expect(budget.gb).toBeCloseTo(3.33, 2);
+    const r = run(profile);
+    // small-chat Q4 serve minUnified 4 > 3,33; Q8 5: nessuno ci sta
+    expect(r.chat.best).toBeNull();
+    expect(r.chat.reason).toBe('none');
+    for (const cat of Object.values(r)) {
+      for (const p of cat.all) {
+        if (p.variant.minUnifiedGb > budget.gb) expect(p.fit).not.toBe('ok');
+      }
+    }
+    expect(r.voice.best).toMatchObject({ model: { id: 'voice-tts' } }); // serve 3 ≤ 3,33
+  });
+});
