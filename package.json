@@ -24,5 +24,8 @@
   },
   "productName": "Xtreme AI Advisor",
   "private": true,
-  "author": "Xtreme Pc s.a.s. di Ferrero Carlo & C."
+  "author": "Xtreme Pc s.a.s. di Ferrero Carlo & C.",
+  "dependencies": {
+    "systeminformation": "6.6.0"
+  }
 }

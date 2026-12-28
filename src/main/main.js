@@ -5,6 +5,7 @@ const { registerAppIpc } = require('./ipc');
 const { isAllowedExternal } = require('./links');
 const { createStore } = require('./store');
 const { createFake } = require('./fake');
+const { detectHardware } = require('./hardware');
 
 app.setPath('userData', resolveDataDir({
   platform: process.platform,
@@ -112,7 +113,10 @@ if (!app.requestSingleInstanceLock()) {
     // Dati finti solo in sviluppo: l'app impacchettata li ignora. Preferenze a parte, per non toccare le vere.
     const fakeMode = !app.isPackaged && process.env.XA_FAKE_DATA === '1';
     const store = createStore(path.join(app.getPath('userData'), fakeMode ? 'prefs-fake.json' : 'prefs.json'));
-    registerAppIpc({ store, sources: fakeMode ? createFake() : {} });
+    // Dati veri: l'hardware si legge una sola volta per sessione.
+    let profilePromise = null;
+    const realSources = { getProfile: () => (profilePromise ||= detectHardware()) };
+    registerAppIpc({ store, sources: fakeMode ? createFake() : realSources });
     // Nessun permesso alla pagina (microfono, posizione, notifiche...): non ne serve nessuno.
     session.defaultSession.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
     createWindow();
