@@ -41,8 +41,8 @@ function createFake({ bundledPath = path.join(__dirname, '..', '..', 'data', 'ca
       hfStats: async () => new Map(),
     },
   });
-  const withFake = async () => ({ ...(await advisor.getData()), fake: true });
-  return { getProfile: advisor.getProfile, getData: withFake, refresh: withFake };
+  const withFake = (fn) => async () => ({ ...(await fn()), fake: true });
+  return { getProfile: advisor.getProfile, getData: withFake(advisor.getData), refresh: withFake(advisor.refresh) };
 }
 
 module.exports = { createFake, PROFILE, LB_ROWS };

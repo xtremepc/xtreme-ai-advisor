@@ -8,7 +8,8 @@ const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 
 // Candidati: varianti del catalogo (unite alle righe della classifica per lbKey) + righe della classifica
 // senza abbinamento (nuovi, categoria agents). Modelli con repo sparito (hfStats.gone) esclusi.
-// Candidate = {model, variant, categories: [id], score: number|null, scoreKind: 'leaderboard'|'catalog', lbIndex, lbRank, tokS}
+// Candidate = {model, variant, categories: [id], catalogScore: number|null, lbIndex, lbRank, tokS}.
+// L'indice della classifica vale come punteggio solo in `agents`; altrove conta il punteggio del catalogo.
 function buildCandidates(catalog, lbRows, hfStats) {
   const rows = Array.isArray(lbRows) ? lbRows : [];
   const byKey = new Map(rows.map((r) => [r.key, r]));
@@ -16,19 +17,19 @@ function buildCandidates(catalog, lbRows, hfStats) {
   const out = [];
   for (const m of (catalog && catalog.models) || []) {
     const stat = hfStats && typeof hfStats.get === 'function' ? hfStats.get(m.hfRepo) : null;
+    // Le righe della classifica del modello si segnano prima: un modello sparito non riaffiora come «nuovo».
+    for (const v of m.variants) if (v.lbKey && byKey.has(v.lbKey)) used.add(v.lbKey);
     if (stat && stat.gone) continue;
     const { variants, ...model } = m;
     if (stat) model.hf = { downloads: stat.downloads, likes: stat.likes, lastModified: stat.lastModified };
     for (const v of variants) {
       const row = v.lbKey ? byKey.get(v.lbKey) : null;
-      if (row) used.add(row.key);
       const variant = row
         ? { ...v, fileGb: row.fileGb, minVramGb: row.minVramGb, minUnifiedGb: row.minUnifiedGb }
         : { ...v };
       out.push({
         model, variant, categories: [...m.categories],
-        score: row ? row.index : (isNum(v.score) ? v.score : null),
-        scoreKind: row ? 'leaderboard' : 'catalog',
+        catalogScore: isNum(v.score) ? v.score : null,
         lbIndex: row ? row.index : null, lbRank: row ? row.rank : null, tokS: row ? row.tokS : null,
       });
     }
@@ -45,13 +46,14 @@ function buildCandidates(catalog, lbRows, hfStats) {
         quant: r.quant, file: null, fileGb: r.fileGb, minVramGb: r.minVramGb, minUnifiedGb: r.minUnifiedGb,
         score: r.index, estimate: false, lbKey: r.key,
       },
-      categories: ['agents'], score: r.index, scoreKind: 'leaderboard', lbIndex: r.index, lbRank: r.rank, tokS: r.tokS,
+      categories: ['agents'], catalogScore: null, lbIndex: r.index, lbRank: r.rank, tokS: r.tokS,
     });
   }
   return out;
 }
 
-const byScore = (a, b) => (b.score - a.score) || (a.variant.fileGb - b.variant.fileGb);
+const weight = (p) => (isNum(p.variant.fileGb) ? p.variant.fileGb : Infinity);
+const byScore = (a, b) => (b.score - a.score) || (weight(a) === weight(b) ? 0 : (weight(a) < weight(b) ? -1 : 1));
 
 // Per ogni modello la migliore variante che entra nel livello `fit` (punteggio più alto, a parità la più leggera).
 function bestPerModel(picks, fit) {
@@ -65,13 +67,15 @@ function bestPerModel(picks, fit) {
 }
 
 // Per ogni modello la variante da mostrare in `all`: la migliore per esito (ok > slow > no).
-function representative(picks) {
+function representative(picks, split) {
   const best = new Map();
   for (const p of picks) {
     const cur = best.get(p.model.id);
     if (!cur || FIT_ORDER[p.fit] < FIT_ORDER[cur.fit] || (p.fit === cur.fit && byScore(p, cur) < 0)) best.set(p.model.id, p);
   }
-  return [...best.values()].sort((a, b) => (FIT_ORDER[a.fit] - FIT_ORDER[b.fit]) || byScore(a, b));
+  // In `agents` le due scale restano in gruppi: prima la classifica, poi il catalogo.
+  const group = (p) => (split && p.scoreKind !== 'leaderboard' ? 1 : 0);
+  return [...best.values()].sort((a, b) => (group(a) - group(b)) || (FIT_ORDER[a.fit] - FIT_ORDER[b.fit]) || byScore(a, b));
 }
 
 // Sceglie il gruppo ordinato di un esito: in `agents` la scala della classifica vince se ha almeno un modello.
@@ -88,17 +92,20 @@ function recommend(candidates, budget, { diskFreeGb = null, categories = null } 
   const cats = categories || [...new Set(candidates.flatMap((c) => c.categories))].map((id) => ({ id, text: TEXT_CATEGORY_IDS.includes(id) }));
   const result = {};
   for (const cat of cats) {
+    const split = cat.id === 'agents';
     const picks = [];
     for (const c of candidates) {
-      if (!c.categories.includes(cat.id) || !isNum(c.score)) continue;
+      if (!c.categories.includes(cat.id)) continue;
+      const useLb = split && isNum(c.lbIndex);
+      const score = useLb ? c.lbIndex : c.catalogScore;
+      if (!isNum(score)) continue;
       picks.push({
         model: c.model, variant: c.variant, fit: fitVariant(c.variant, budget, { text: !!cat.text }),
-        score: c.score, scoreKind: c.scoreKind,
-        diskOk: isNum(diskFreeGb) ? c.variant.fileGb <= diskFreeGb : null,
+        score, scoreKind: useLb ? 'leaderboard' : 'catalog',
+        diskOk: isNum(diskFreeGb) && isNum(c.variant.fileGb) ? c.variant.fileGb <= diskFreeGb : null,
         lbRank: c.lbRank, tokS: c.tokS,
       });
     }
-    const split = cat.id === 'agents';
     let chosen = pool(picks, 'ok', split);
     let reason = 'ok';
     if (!chosen.length) { chosen = pool(picks, 'slow', split); reason = 'slowOnly'; }
@@ -106,7 +113,7 @@ function recommend(candidates, budget, { diskFreeGb = null, categories = null } 
     result[cat.id] = {
       best: chosen[0] || null,
       alternatives: chosen.slice(1, 3),
-      all: representative(picks),
+      all: representative(picks, split),
       reason,
     };
   }

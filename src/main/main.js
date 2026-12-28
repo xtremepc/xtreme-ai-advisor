@@ -126,9 +126,9 @@ if (!app.requestSingleInstanceLock()) {
     const realSources = createAdvisor({
       detect: () => detectHardware(),
       loaders: {
-        catalog: () => loadCatalog({ ...fetchOpts, bundledPath }),
-        leaderboard: () => loadLeaderboard(fetchOpts),
-        hfStats: (repos) => loadHfStats(repos, fetchOpts),
+        catalog: () => loadCatalog({ ...fetchOpts, bundledPath }), // prova sempre il sito
+        leaderboard: ({ force }) => loadLeaderboard({ ...fetchOpts, force }),
+        hfStats: (repos, { force }) => loadHfStats(repos, { ...fetchOpts, force }),
       },
     });
     // Avviso di nuova versione: https://xtremepc.it/ai-advisor/version.json, al massimo una volta al giorno.

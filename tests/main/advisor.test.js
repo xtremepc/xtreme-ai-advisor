@@ -57,6 +57,19 @@ describe('createAdvisor', () => {
   });
 });
 
+describe('refresh', () => {
+  it('solo refresh forza; getData no, e ignora gli argomenti della pagina', async () => {
+    const seen = [];
+    const spy = (n) => async (...a) => { seen.push([n, a[a.length - 1].force]); return n === 'catalog' ? { catalog, source: 'remote', updated: catalog.updated } : (n === 'hfStats' ? new Map() : null); };
+    const adv = createAdvisor({ detect: async () => structuredClone(PROFILE), loaders: { catalog: spy('catalog'), leaderboard: spy('leaderboard'), hfStats: spy('hfStats') } });
+    await adv.getData({ force: true });
+    expect(seen.every(([, f]) => f === false)).toBe(true);
+    seen.length = 0;
+    await adv.refresh();
+    expect(seen).toEqual([['catalog', true], ['leaderboard', true], ['hfStats', true]]);
+  });
+});
+
 describe('dati finti', () => {
   it('risultato completo e realistico dalla pipeline vera', async () => {
     const fake = createFake({ bundledPath });

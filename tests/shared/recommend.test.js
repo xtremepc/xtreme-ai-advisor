@@ -49,10 +49,10 @@ describe('buildCandidates', () => {
     cat.models[0].variants[0].lbKey = 'k-mid';
     const c = buildCandidates(cat, LB, new Map());
     const matched = c.find((x) => x.model.id === 'small-chat' && x.variant.quant === 'Q4');
-    expect(matched).toMatchObject({ scoreKind: 'leaderboard', score: 45, lbIndex: 45, lbRank: 40, tokS: 50 });
+    expect(matched).toMatchObject({ catalogScore: 30, lbIndex: 45, lbRank: 40, tokS: 50 });
     expect(matched.variant).toMatchObject({ fileGb: 9, minVramGb: 11, minUnifiedGb: 12 });
     const plain = c.find((x) => x.model.id === 'small-chat' && x.variant.quant === 'Q8');
-    expect(plain).toMatchObject({ scoreKind: 'catalog', score: 33, lbIndex: null });
+    expect(plain).toMatchObject({ catalogScore: 33, lbIndex: null });
   });
   it('righe senza abbinamento → candidati agents isNew con link di ricerca', () => {
     const c = buildCandidates(CATALOG, LB, new Map());
@@ -62,7 +62,7 @@ describe('buildCandidates', () => {
       name: 'Big Model', categories: ['agents'], hfRepo: null,
       searchUrl: 'https://huggingface.co/models?search=Big%20Model&other=gguf',
     });
-    expect(nw[0]).toMatchObject({ scoreKind: 'leaderboard', score: 60, categories: ['agents'] });
+    expect(nw[0]).toMatchObject({ catalogScore: null, lbIndex: 60, categories: ['agents'] });
   });
   it('riga abbinata non diventa anche un candidato nuovo', () => {
     const cat = structuredClone(CATALOG);
@@ -74,6 +74,14 @@ describe('buildCandidates', () => {
     const c = buildCandidates(CATALOG, [], stats);
     expect(c.some((x) => x.model.id === 'small-chat')).toBe(false);
     expect(c.some((x) => x.model.id === 'mid-chat')).toBe(true);
+  });
+  it('modello sparito con riga abbinata: né il modello né la riga riaffiorano come «nuovo»', () => {
+    const cat = structuredClone(CATALOG);
+    cat.models[0].variants[0].lbKey = 'k-mid';
+    const stats = new Map([['org/small-chat', { downloads: null, likes: null, lastModified: null, gone: true }]]);
+    const c = buildCandidates(cat, LB, stats);
+    expect(c.some((x) => x.model.id === 'small-chat')).toBe(false);
+    expect(c.filter((x) => x.model.isNew).map((x) => x.model.name)).toEqual(['Big Model']);
   });
   it('senza classifica (null/vuota) solo catalogo', () => {
     expect(buildCandidates(CATALOG, null, null).some((x) => x.model.isNew)).toBe(false);
@@ -143,6 +151,47 @@ describe('recommend', () => {
     const r = run(nv(16), { lb: [], catalog: cat });
     expect(ids([r.chat.best, ...r.chat.alternatives])).toEqual(['m4', 'm3', 'm2']);
     expect(r.chat.all).toHaveLength(4);
+  });
+});
+
+describe('scale dei punteggi', () => {
+  it('fuori da agents un modello abbinato conta col punteggio del catalogo, la riga dà solo memoria', () => {
+    const cat = structuredClone(CATALOG);
+    cat.models = [
+      model('matched', ['chat'], [variant('Q4', 3, 4, 20, 'k-mid')]), // indice classifica 45, catalogo 20
+      model('plain', ['chat'], [variant('Q4', 3, 4, 30)]),
+    ];
+    const r = run(nv(24), { catalog: cat });
+    expect(ids([r.chat.best, ...r.chat.alternatives])).toEqual(['plain', 'matched']);
+    expect(r.chat.alternatives[0]).toMatchObject({ score: 20, scoreKind: 'catalog', variant: { fileGb: 9, minVramGb: 11 } });
+  });
+  it('abbinato ma senza punteggio di catalogo: escluso fuori da agents', () => {
+    const cat = structuredClone(CATALOG);
+    cat.models = [model('matched', ['chat', 'agents'], [variant('Q4', 3, 4, null, 'k-mid')])];
+    const r = run(nv(24), { catalog: cat });
+    expect(r.chat.all).toEqual([]);
+    expect(r.agents.all.map((p) => p.model.id)).toContain('matched');
+  });
+  it('agents.all raggruppato: classifica per indice, poi catalogo per punteggio (ordine esatto)', () => {
+    const cat = structuredClone(CATALOG);
+    cat.models = [
+      model('cat-hi', ['agents'], [variant('Q4', 2, 3, 99)]),
+      model('cat-lo', ['agents'], [variant('Q4', 2, 3, 10)]),
+      model('matched', ['agents'], [variant('Q4', 8, 10, 5, 'k-mid')]),
+    ];
+    const r = run(nv(24), { catalog: cat });
+    expect(r.agents.all.map((p) => p.model.name)).toEqual(['Big Model', 'matched', 'cat-hi', 'cat-lo']);
+    expect(r.agents.all.map((p) => p.scoreKind)).toEqual(['leaderboard', 'leaderboard', 'catalog', 'catalog']);
+  });
+  it('fileGb non numerico: diskOk null e a parità pesa come infinito', () => {
+    const cat = structuredClone(CATALOG);
+    cat.models = [
+      model('bad', ['chat'], [variant('Q4', 'x', 4, 40)]),
+      model('good', ['chat'], [variant('Q4', 9, 4, 40)]),
+    ];
+    const r = run(nv(24), { lb: [], catalog: cat });
+    expect(r.chat.best).toMatchObject({ model: { id: 'good' }, diskOk: true });
+    expect(r.chat.alternatives[0]).toMatchObject({ model: { id: 'bad' }, diskOk: null });
   });
 });
 

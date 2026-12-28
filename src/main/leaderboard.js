@@ -55,10 +55,10 @@ function buildRows(index, results, speed) {
 
 // -> {rows, fetchedAt, stale?} | null. Al massimo una richiesta ogni 6 ore (cache in `store`).
 // Se l'aggiornamento fallisce (rete o formato) si restituisce l'ultima classifica buona con stale: true,
-// senza toccarla; null solo senza cache. Dopo un errore non si riprova per 30 minuti.
-async function loadLeaderboard({ fetch, store, now = Date.now() }) {
+// senza toccarla; null solo senza cache. `force` salta il limite di 6 ore, non quello dei 30 minuti dopo un errore. Dopo un errore non si riprova per 30 minuti.
+async function loadLeaderboard({ fetch, store, now = Date.now(), force = false }) {
   const cached = cachedLeaderboard(store);
-  if (cached && cached.fetchedAt <= now && now - cached.fetchedAt < REFRESH_MS) return cached;
+  if (!force && cached && cached.fetchedAt <= now && now - cached.fetchedAt < REFRESH_MS) return cached;
   const stale = () => (cached ? { ...cached, stale: true } : null);
   const failedAt = store.get(ATTEMPT_KEY);
   if (isNum(failedAt) && failedAt <= now && now - failedAt < RETRY_MS) return stale();

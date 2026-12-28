@@ -118,4 +118,25 @@ describe('loadLeaderboard', () => {
     expect(ok.stale).toBeUndefined();
     expect(ok.fetchedAt).toBe(7 * HOUR + 30 * 60_000);
   });
+
+  it('force salta il limite di 6 ore ma non quello dei 30 minuti dopo un errore', async () => {
+    const store = memStore();
+    const f = server();
+    await loadLeaderboard({ fetch: f, store, now: 1000 });
+    expect(f).toHaveBeenCalledTimes(3);
+    await loadLeaderboard({ fetch: f, store, now: 2000 });
+    expect(f).toHaveBeenCalledTimes(3); // dentro le 6 ore: cache
+    const out = await loadLeaderboard({ fetch: f, store, now: 3000, force: true });
+    expect(f).toHaveBeenCalledTimes(6);
+    expect(out.fetchedAt).toBe(3000);
+    // errore: poi anche con force non si riprova per 30 minuti
+    const bad = server({ results: '<html>' });
+    const t = 3000 + 7 * HOUR;
+    const stale = await loadLeaderboard({ fetch: bad, store, now: t });
+    expect(stale.stale).toBe(true);
+    const calls = bad.mock.calls.length;
+    const again = await loadLeaderboard({ fetch: bad, store, now: t + 1000, force: true });
+    expect(bad.mock.calls.length).toBe(calls);
+    expect(again.stale).toBe(true);
+  });
 });

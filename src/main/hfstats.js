@@ -23,14 +23,14 @@ async function fetchOne(repo, { fetch, timeoutMs }) {
 
 // -> Map<repo, {downloads, likes, lastModified, gone}>. 404 → gone; errore/timeout → assente.
 // Cache 24 ore (solo risposte vere), al massimo 6 richieste in parallelo.
-async function loadHfStats(repos, { fetch, store, now = Date.now(), timeoutMs } = {}) {
+async function loadHfStats(repos, { fetch, store, now = Date.now(), timeoutMs, force = false } = {}) {
   const cache = { ...(store.get(CACHE_KEY) || {}) };
   const out = new Map();
   const todo = [];
   for (const repo of new Set(repos)) {
     if (typeof repo !== 'string' || !REPO_RE.test(repo)) continue;
     const c = cache[repo];
-    if (c && isNum(c.fetchedAt) && c.fetchedAt <= now && now - c.fetchedAt < TTL_MS) {
+    if (!force && c && isNum(c.fetchedAt) && c.fetchedAt <= now && now - c.fetchedAt < TTL_MS) {
       const { fetchedAt, ...stat } = c;
       out.set(repo, stat);
     } else {

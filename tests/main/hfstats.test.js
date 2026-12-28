@@ -42,6 +42,15 @@ describe('loadHfStats', () => {
     await loadHfStats(['org/a'], { fetch, store, now: 24 * 3600_000 });
     expect(fetch).toHaveBeenCalledTimes(2);
   });
+  it('force salta la cache di 24 ore', async () => {
+    const fetch = vi.fn(async () => ok({ downloads: 5, likes: 1, lastModified: 'x' }));
+    const store = memStore();
+    await loadHfStats(['org/a'], { fetch, store, now: 1 });
+    await loadHfStats(['org/a'], { fetch, store, now: 2 });
+    expect(fetch).toHaveBeenCalledTimes(1);
+    await loadHfStats(['org/a'], { fetch, store, now: 3, force: true });
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
   it('al massimo 6 richieste in parallelo; doppioni e nomi strani ignorati', async () => {
     let active = 0; let peak = 0;
     const fetch = vi.fn(async () => {
