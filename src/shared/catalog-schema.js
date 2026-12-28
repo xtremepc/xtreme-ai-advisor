@@ -34,6 +34,7 @@ function checkModel(m, p, errors) {
     });
   }
   if (!isRepo(m.hfRepo)) errors.push(`${p}.hfRepo: manca o non valido`);
+  if (m.baseModel !== undefined && !isStr(m.baseModel)) errors.push(`${p}.baseModel: non è testo`);
   if (!isStr(m.license)) errors.push(`${p}.license: manca`);
   if (!(m.commercial === null || typeof m.commercial === 'boolean')) errors.push(`${p}.commercial: non è vero/falso`);
   if (!Array.isArray(m.apps) || !m.apps.every(isStr)) errors.push(`${p}.apps: non è un elenco di testi`);

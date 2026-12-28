@@ -12,7 +12,7 @@ const nv = (vramGb, ramGb = 32) => pc({ ramGb, gpus: [{ vendor: 'nvidia', model:
 
 describe('memoryBudget', () => {
   it('scheda dedicata: VRAM, slowGb = vram + ram/2', () => {
-    expect(memoryBudget(nv(12))).toEqual({ kind: 'gpu', gb: 12, vramGb: 12, ramGb: 32, slowGb: 28 });
+    expect(memoryBudget(nv(12))).toEqual({ kind: 'gpu', gb: 12, vramGb: 12, ramGb: 32, slowGb: 28, vendor: 'nvidia' });
   });
   it('più schede: la VRAM più grande', () => {
     const p = pc({ gpus: [
@@ -20,6 +20,11 @@ describe('memoryBudget', () => {
       { vendor: 'nvidia', model: 'b', vramGb: 24, dedicated: true, source: 'x' },
     ] });
     expect(memoryBudget(p)).toMatchObject({ kind: 'gpu', gb: 24 });
+    const mixed = pc({ gpus: [
+      { vendor: 'nvidia', model: 'a', vramGb: 8, dedicated: true, source: 'x' },
+      { vendor: 'amd', model: 'b', vramGb: 16, dedicated: true, source: 'x' },
+    ] });
+    expect(memoryBudget(mixed)).toMatchObject({ gb: 16, vendor: 'amd' }); // marca della scheda scelta
   });
   it('Mac: 8 GB ≈ 3,33; 36 GB = 22; 64 GB = 46', () => {
     expect(memoryBudget(mac(8))).toMatchObject({ kind: 'unified', slowGb: null });
@@ -29,7 +34,7 @@ describe('memoryBudget', () => {
   });
   it('Intel integrata 8 GB: ram, 4 GB', () => {
     const p = pc({ ramGb: 8, gpus: [{ vendor: 'intel', model: 'UHD', vramGb: null, dedicated: false, source: null }] });
-    expect(memoryBudget(p)).toEqual({ kind: 'ram', gb: 4, vramGb: null, ramGb: 8, slowGb: null });
+    expect(memoryBudget(p)).toEqual({ kind: 'ram', gb: 4, vramGb: null, ramGb: 8, slowGb: null, vendor: null });
   });
   it('VRAM null su scheda dedicata: ram', () => {
     expect(memoryBudget(nv(null, 16))).toMatchObject({ kind: 'ram', gb: 8 });

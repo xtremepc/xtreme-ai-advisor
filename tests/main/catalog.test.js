@@ -24,6 +24,11 @@ describe('validateCatalog', () => {
     const json = JSON.parse(fs.readFileSync(path.join(__dirname, '../../data/catalogo.json'), 'utf8'));
     expect(validateCatalog(json).ok).toBe(true);
   });
+  it('baseModel facoltativo; se c\'è deve essere testo', () => {
+    expect(validateCatalog(catalog('2026-12-28', [{ ...model(), baseModel: 'Base' }])).ok).toBe(true);
+    const r = validateCatalog(catalog('2026-12-28', [{ ...model(), baseModel: 3 }]));
+    expect(r.errors).toContain('models[0].baseModel: non è testo');
+  });
   it('manca hfRepo → errore con il percorso', () => {
     const m = model(); delete m.hfRepo;
     const r = validateCatalog(catalog('2026-12-28', [m]));
@@ -155,6 +160,12 @@ describe('catalogo incluso: regole', () => {
         }
       }
     }
+  });
+  it('ogni modello ha baseModel; voce senza librerie tra le app (nessuna app per l\'utente verificata)', () => {
+    for (const m of real.models) expect(typeof m.baseModel).toBe('string');
+    for (const m of [...inCat('stt'), ...inCat('tts')]) expect(m.apps).toEqual([]);
+    const libs = /transformers|nemo|vllm|python|llama\.cpp/i;
+    for (const m of real.models) expect(m.apps.join(' ')).not.toMatch(libs);
   });
   it('commercial: vero solo con apache-2.0, mit o cc-by-4.0', () => {
     for (const m of real.models) if (m.commercial === true) expect(['apache-2.0', 'mit', 'cc-by-4.0']).toContain(m.license);

@@ -30,7 +30,10 @@ Unità: GB = 10⁹ byte per i pesi dei file (come la classifica).
 | stt | Open ASR Leaderboard (hf-audio), WER medio inglese short-form, versione 23-12-2026; punteggio = 100 − WER (più alto = meglio) | https://huggingface.co/spaces/hf-audio/open_asr_leaderboard | versione 23/12/2026 | letto dall'endpoint pubblico della Space il 28/12/2026 (non riletto) |
 | tts | Artificial Analysis Speech Arena, text to speech (Elo) | https://artificialanalysis.ai/text-to-speech/leaderboard | letto il 28/12/2026 | tutti i valori riletti dall'HTML della pagina il 28/12/2026 |
 
-Le scale non si confrontano tra categorie. In agents l'app tiene separati i modelli con `lbKey` (indice della
+Le scale non si confrontano tra categorie. `baseModel` raggruppa i repository dello stesso modello di base (per
+agents è il `base_model` della classifica: anche le derivate come ThinkingCap o Swift stanno sotto Qwen4-35B-A3B):
+l'app mostra ogni modello di base una volta, con la sua variante migliore. Le varianti NVFP4 valgono solo con una
+scheda NVIDIA. In agents l'app tiene separati i modelli con `lbKey` (indice della
 classifica, anche quando la classifica non risponde: vale l'indice copiato nel catalogo) e i modelli piccoli BFCL.
 
 ### Valori per modello
@@ -58,6 +61,11 @@ classifica, anche quando la classifica non risponde: vale l'indice copiato nel c
   repository Lightricks. I file del catalogo sono i checkpoint «dev» completi: si usa la riga «Pro» (ipotesi:
   Pro = modello completo, Fast = distillato).
 - STT: il punteggio è del checkpoint ufficiale; il catalogo elenca solo quel formato (safetensors).
+- MiniMax H3 Image: il punteggio (riga «H3-Image» di Artificial Analysis) è del modello completo; il catalogo
+  collega le GGUF «pruned» di unsloth, quantizzate e potate (la scheda misura la differenza con LPIPS).
+- Nemotron 3.5 Transcribe: `fileGb` (32,29) è la somma delle 4 parti `model-0000N-of-00004.safetensors`; il
+  checkpoint completo ne ha altre tre (`perception`, `model-mtp-fp8`, `model-ctc-bf16`, in tutto 34,67 GB, la
+  «Checkpoint Size» della Open ASR Leaderboard) e la memoria stimata usa quella: 34,67 × 1,2 + 1 = 42,6 GB.
 - Qwen3.5-2B ha il valore BFCL-V4 in una tabella diversa da quella di 9B e 4B (confronti diversi nella scheda).
 
 ## Memoria richiesta
@@ -81,8 +89,11 @@ classifica, anche quando la classifica non risponde: vale l'indice copiato nel c
   LTX-2.5, LTX-2.3); Unsloth Studio dove la scheda lo cita (MiniMax-H3-Image, LTX-2.5); Draw Things dove esiste il
   repository ufficiale `drawthingsai/<modello>` (flux-3-image-klein, Qwen-Image-2.1, MiniMax-H3-Image; verificato
   con l'API il 28/12/2026).
-- Voce: le librerie indicate nella scheda ufficiale (Transformers, NVIDIA NeMo, vLLM, `kokoro`, `ptts`): non ci
-  sono app con interfaccia documentate per questi modelli.
+- Voce (stt, tts): `apps` vuoto, perché nessuna app per l'utente finale è documentata per questi modelli (l'app
+  allora non mostra la riga). Le schede ufficiali indicano solo librerie per sviluppatori: Cohere Transcribe 2.0 e
+  Nano (Transformers, vLLM), Qwen3-ASR (Transformers), Parakeet (NVIDIA NeMo, Transformers), Whisper large-v3-turbo
+  (Transformers), Nemotron 3.5 Transcribe (NeMo, Transformers, vLLM), Ming 3.0 TTS (Transformers), Phonon (`ptts`),
+  Voxtral TTS (vLLM / vllm-omni), Kokoro (`kokoro`).
 
 ## Licenze
 

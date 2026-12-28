@@ -6,18 +6,23 @@ const LB_SOURCE = { name: 'OpenEvals local-llm-leaderboard', url: 'https://huggi
 const FIT_ORDER = { ok: 0, slow: 1, no: 2 };
 // Modelli «senza filtri» (uncensored, abliterated): mai proposti, nemmeno come nuovi della classifica.
 const UNFILTERED = /uncensored|abliterated/i;
+// NVFP4 è un formato delle schede NVIDIA: la variante vale solo con una scheda NVIDIA scelta per il budget.
+const NVFP4 = /nvfp4/i;
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 
 // Candidati: varianti del catalogo (unite alle righe della classifica per lbKey) + righe della classifica
-// senza abbinamento (nuovi, categoria agents). Modelli con repo sparito (hfStats.gone) esclusi.
+// senza abbinamento (nuovi, categoria agents) il cui base_model non è già nel catalogo (baseModel).
+// Modelli con repo sparito (hfStats.gone) esclusi.
 // Candidate = {model, variant, categories: [id], catalogScore: number|null, lbIndex, lbRank, tokS}.
 // L'indice della classifica vale come punteggio solo in `agents`; altrove conta il punteggio del catalogo.
 function buildCandidates(catalog, lbRows, hfStats) {
   const rows = Array.isArray(lbRows) ? lbRows : [];
   const byKey = new Map(rows.map((r) => [r.key, r]));
   const used = new Set();
+  const bases = new Set();
   const out = [];
   for (const m of (catalog && catalog.models) || []) {
+    if (typeof m.baseModel === 'string' && m.baseModel) bases.add(m.baseModel);
     const stat = hfStats && typeof hfStats.get === 'function' ? hfStats.get(m.hfRepo) : null;
     // Le righe della classifica del modello si segnano prima: un modello sparito non riaffiora come «nuovo».
     for (const v of m.variants) if (v.lbKey && byKey.has(v.lbKey)) used.add(v.lbKey);
@@ -37,7 +42,7 @@ function buildCandidates(catalog, lbRows, hfStats) {
     }
   }
   for (const r of rows) {
-    if (used.has(r.key) || UNFILTERED.test(`${r.baseModel} ${r.model}`)) continue;
+    if (used.has(r.key) || bases.has(r.baseModel) || UNFILTERED.test(`${r.baseModel} ${r.model}`)) continue;
     out.push({
       model: {
         id: `lb:${r.baseModel}`, name: r.baseModel, categories: ['agents'], hfRepo: null, isNew: true,
@@ -55,25 +60,35 @@ function buildCandidates(catalog, lbRows, hfStats) {
 }
 
 const weight = (p) => (isNum(p.variant.fileGb) ? p.variant.fileGb : Infinity);
-const byScore = (a, b) => (b.score - a.score) || (weight(a) === weight(b) ? 0 : (weight(a) < weight(b) ? -1 : 1));
+const cmpWeight = (a, b) => (weight(a) === weight(b) ? 0 : (weight(a) < weight(b) ? -1 : 1));
+// Tra modelli diversi: punteggio più alto, a parità il più leggero.
+const byScore = (a, b) => (b.score - a.score) || cmpWeight(a, b);
+// Dentro lo stesso modello di base (un punteggio per modello: le varianti pareggiano): punteggio più alto,
+// a parità la più pesante tra quelle del livello, cioè la quantizzazione migliore che ci sta.
+const withinModel = (a, b) => (b.score - a.score) || cmpWeight(b, a);
+// Un modello di base compare una volta sola, anche se è in più repository (quantizzazioni di autori diversi).
+const groupOf = (p) => (typeof p.model.baseModel === 'string' && p.model.baseModel ? `b:${p.model.baseModel}` : `i:${p.model.id}`);
 
-// Per ogni modello la migliore variante che entra nel livello `fit` (punteggio più alto, a parità la più leggera).
+// Per ogni modello di base la migliore variante che entra nel livello `fit`.
 function bestPerModel(picks, fit) {
   const best = new Map();
   for (const p of picks) {
     if (p.fit !== fit) continue;
-    const cur = best.get(p.model.id);
-    if (!cur || byScore(p, cur) < 0) best.set(p.model.id, p);
+    const cur = best.get(groupOf(p));
+    if (!cur || withinModel(p, cur) < 0) best.set(groupOf(p), p);
   }
   return [...best.values()].sort(byScore);
 }
 
-// Per ogni modello la variante da mostrare in `all`: la migliore per esito (ok > slow > no).
+// Per ogni modello di base la variante da mostrare in `all`: la migliore per esito (ok > slow > no);
+// in `agents` a parità di esito prima la scala della classifica (le scale non si confrontano).
 function representative(picks, split) {
+  const kind = (p) => (split && p.scoreKind !== 'leaderboard' ? 1 : 0);
+  const better = (p, cur) => (FIT_ORDER[p.fit] - FIT_ORDER[cur.fit]) || (kind(p) - kind(cur)) || withinModel(p, cur);
   const best = new Map();
   for (const p of picks) {
-    const cur = best.get(p.model.id);
-    if (!cur || FIT_ORDER[p.fit] < FIT_ORDER[cur.fit] || (p.fit === cur.fit && byScore(p, cur) < 0)) best.set(p.model.id, p);
+    const cur = best.get(groupOf(p));
+    if (!cur || better(p, cur) < 0) best.set(groupOf(p), p);
   }
   // In `agents` le due scale restano in gruppi: prima la classifica, poi il catalogo.
   const group = (p) => (split && p.scoreKind !== 'leaderboard' ? 1 : 0);
@@ -99,6 +114,7 @@ const lbScore = (c) => (isNum(c.lbIndex) ? c.lbIndex : (c.variant.lbKey && isNum
 // opts.categories (elenco del catalogo, con `text`) dà anche le categorie senza candidati.
 function recommend(candidates, budget, { diskFreeGb = null, categories = null } = {}) {
   const cats = categories || [...new Set(candidates.flatMap((c) => c.categories))].map((id) => ({ id, text: TEXT_CATEGORY_IDS.includes(id) }));
+  const nvidia = !!(budget && budget.kind === 'gpu' && budget.vendor === 'nvidia');
   const result = {};
   for (const cat of cats) {
     const split = cat.id === 'agents';
@@ -110,6 +126,7 @@ function recommend(candidates, budget, { diskFreeGb = null, categories = null } 
     const picks = [];
     for (const c of candidates) {
       if (!c.categories.includes(cat.id)) continue;
+      if (NVFP4.test(c.variant.quant || '') && !nvidia) continue;
       if (split && matched.has(c.model.id) && !isNum(lbScore(c))) continue;
       const useLb = split && isNum(lbScore(c));
       const score = useLb ? lbScore(c) : c.catalogScore;

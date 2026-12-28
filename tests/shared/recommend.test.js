@@ -282,3 +282,67 @@ describe('Review Focus con profili completi', () => {
     expect(r.tts.best).toMatchObject({ model: { id: 'voice-tts' } }); // serve 3 ≤ 3,33
   });
 });
+
+describe('varianti dello stesso modello, modelli di base, NVFP4', () => {
+  it('stesso modello, punteggio pari: la variante più pesante che ci sta; tra modelli diversi la più leggera', () => {
+    const r = run(nv(16), { lb: [] });
+    expect(r.chat.best).toMatchObject({ model: { id: 'mid-chat' }, variant: { quant: 'Q8' } }); // 55 > 50
+    const cat = structuredClone(CATALOG);
+    cat.models = [
+      model('one', ['chat'], [variant('Q2', 3, 4, 40), variant('Q4', 5, 6, 40), variant('Q8', 9, 10, 40)]),
+      model('two', ['chat'], [variant('Q4', 4, 5, 40)]),
+    ];
+    const r2 = run(nv(8), { lb: [], catalog: cat });
+    expect(r2.chat.best).toMatchObject({ model: { id: 'two' }, variant: { quant: 'Q4' } }); // 4 GB < 5 GB
+    expect(r2.chat.alternatives[0]).toMatchObject({ model: { id: 'one' }, variant: { quant: 'Q4' } }); // Q8 non ci sta
+  });
+  it('un modello di base in più repository compare una volta, con la sua variante migliore', () => {
+    const cat = structuredClone(CATALOG);
+    cat.models = [
+      { ...model('base-a-org1', ['chat'], [variant('Q4', 5, 6, 50)]), baseModel: 'Base A' },
+      { ...model('base-a-org2', ['chat'], [variant('Q4', 6, 7, 52)]), baseModel: 'Base A' },
+      model('other', ['chat'], [variant('Q4', 4, 5, 45)]),
+    ];
+    const r = run(nv(16), { lb: [], catalog: cat });
+    expect(ids([r.chat.best, ...r.chat.alternatives])).toEqual(['base-a-org2', 'other']);
+    expect(ids(r.chat.all)).toEqual(['base-a-org2', 'other']);
+  });
+  it('righe della classifica con un base_model già nel catalogo non diventano «nuove»', () => {
+    const cat = structuredClone(CATALOG);
+    cat.models.push({ ...model('big-repo', ['agents'], [variant('Q8', 30, 32, 61, 'k-other')]), baseModel: 'Big Model' });
+    const nw = buildCandidates(cat, LB, new Map()).filter((x) => x.model.isNew);
+    expect(nw.map((x) => x.variant.lbKey)).toEqual(['k-mid']);
+  });
+  it('NVFP4 solo con una scheda NVIDIA', () => {
+    const cat = structuredClone(CATALOG);
+    cat.models = [model('nv', ['chat'], [variant('NVFP4', 4, 5, 60), variant('Q4_K_M', 6, 7, 55)])];
+    const amd = pc({ gpus: [{ vendor: 'amd', model: 'RX', vramGb: 16, dedicated: true, source: 'x' }] });
+    expect(run(nv(16), { lb: [], catalog: cat }).chat.best.variant.quant).toBe('NVFP4');
+    expect(run(amd, { lb: [], catalog: cat }).chat.best.variant.quant).toBe('Q4_K_M');
+    expect(run(amd, { lb: [], catalog: cat }).chat.all.map((p) => p.variant.quant)).toEqual(['Q4_K_M']);
+  });
+});
+
+// Il catalogo vero su profili veri (senza classifica in tempo reale: vale l'indice copiato nel catalogo).
+describe('catalogo incluso su PC veri', () => {
+  const real = require('../../data/catalogo.json');
+  const go = (profile) => run(profile, { lb: [], catalog: real });
+  const mac = (gb) => pc({ os: { platform: 'darwin' }, ramGb: gb, apple: { silicon: true, unifiedGb: gb } });
+  const pick = (p) => p && `${p.model.name} ${p.variant.quant}`;
+
+  it('8 GB di RAM, grafica integrata: Granite 4.2 3B Q4_K_M in chat (non Q2_K)', () => {
+    const r = go(pc({ ramGb: 8, gpus: [{ vendor: 'intel', model: 'UHD', vramGb: null, dedicated: false, source: null }] }));
+    expect(pick(r.chat.best)).toBe('Granite 4.2 3B Q4_K_M');
+  });
+  it('RTX 4070 (12 GB): Qwen3.5 9B Q8_0 in agents', () => {
+    expect(pick(go(nv(12)).agents.best)).toBe('Qwen3.5 9B Q8_0');
+  });
+  it('Mac 36 GB: Gemma 4 31B UD-Q4_K_XL in chat; agents con tre modelli di base diversi e senza NVFP4', () => {
+    const r = go(mac(36));
+    expect(pick(r.chat.best)).toBe('Gemma 4 31B UD-Q4_K_XL');
+    const top = [r.agents.best, ...r.agents.alternatives];
+    expect(top).toHaveLength(3);
+    expect(new Set(top.map((p) => p.model.baseModel)).size).toBe(3);
+    for (const p of r.agents.all) expect(p.variant.quant).not.toMatch(/nvfp4/i);
+  });
+});

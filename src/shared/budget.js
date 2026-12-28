@@ -2,23 +2,26 @@
 const EPS = 1e-9;
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 
-// -> {kind: 'gpu'|'unified'|'ram', gb, vramGb, ramGb, slowGb}
+// -> {kind: 'gpu'|'unified'|'ram', gb, vramGb, ramGb, slowGb, vendor}
 // slowGb = vram + ram/2 solo per `gpu`. Scheda dedicata senza VRAM letta: si usa la sola RAM.
+// vendor = marca della scheda scelta (quella con più VRAM), solo per `gpu`; altrimenti null.
 function memoryBudget(profile) {
   const ramGb = num(profile && profile.ramGb) ?? 0;
   const gpus = Array.isArray(profile && profile.gpus) ? profile.gpus : [];
-  const vrams = gpus.filter((g) => g && g.dedicated && num(g.vramGb) !== null && g.vramGb > 0).map((g) => g.vramGb);
-  if (vrams.length) {
-    const vramGb = Math.max(...vrams);
-    return { kind: 'gpu', gb: vramGb, vramGb, ramGb, slowGb: vramGb + ramGb * 0.5 };
+  const dedicated = gpus.filter((g) => g && g.dedicated && num(g.vramGb) !== null && g.vramGb > 0);
+  if (dedicated.length) {
+    const main = dedicated.reduce((a, b) => (b.vramGb > a.vramGb ? b : a));
+    const vramGb = main.vramGb;
+    const vendor = typeof main.vendor === 'string' && main.vendor ? main.vendor : null;
+    return { kind: 'gpu', gb: vramGb, vramGb, ramGb, slowGb: vramGb + ramGb * 0.5, vendor };
   }
   const apple = profile && profile.apple;
   const unified = apple && apple.silicon ? num(apple.unifiedGb) : null;
   if (unified !== null) {
     const gb = unified * (unified <= 36 ? 2 / 3 : 3 / 4) - 2;
-    return { kind: 'unified', gb: Math.max(gb, 0), vramGb: null, ramGb, slowGb: null };
+    return { kind: 'unified', gb: Math.max(gb, 0), vramGb: null, ramGb, slowGb: null, vendor: null };
   }
-  return { kind: 'ram', gb: ramGb * 0.5, vramGb: null, ramGb, slowGb: null };
+  return { kind: 'ram', gb: ramGb * 0.5, vramGb: null, ramGb, slowGb: null, vendor: null };
 }
 
 // Memoria che serve alla variante secondo il tipo di budget (null = sconosciuta).
