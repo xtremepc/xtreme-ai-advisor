@@ -83,7 +83,7 @@ function classifyGpu(controller) {
   else if (vendor === 'amd') {
     // «Radeon(TM) Graphics» e «Radeon 780M» sono integrate; «Radeon RX 7800 XT», «Radeon Pro W», «Radeon VII» no.
     dedicated = /\brx\s*\d|radeon\s+pro|\bvega\s*(56|64)\b|radeon\s+vii/i.test(model);
-  } else if (vendor === 'intel') dedicated = /\barc\b/i.test(model);
+  } else if (vendor === 'intel') dedicated = /\barc(\(tm\))?\s+(pro\b|[ab]\d{3}\b)/i.test(model);
   return { vendor, dedicated };
 }
 

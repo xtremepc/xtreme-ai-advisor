@@ -10,14 +10,21 @@ const NVIDIA_SMI_ARGS = ['--query-gpu=name,memory.total', '--format=csv,noheader
 const sysRoot = () => process.env.SystemRoot || process.env.windir || 'C:\\Windows';
 
 // Esegue un comando con execFile (mai una shell). Non rifiuta mai: errore o timeout -> null.
-function run(cmd, args = [], { timeoutMs = TIMEOUT_MS } = {}) {
+// Con uscita diversa da 0 ma output presente (reg query /s con sottochiavi negate) l'output resta valido.
+// execFile e platform si passano solo nelle prove.
+function run(cmd, args = [], { timeoutMs = TIMEOUT_MS, execFile = childProcess.execFile, platform = process.platform } = {}) {
   return new Promise((resolve) => {
     try {
-      const win = process.platform === 'win32';
+      const win = platform === 'win32';
       const file = win && cmd === 'reg' ? path.win32.join(sysRoot(), 'System32', 'reg.exe') : cmd;
       const opts = { timeout: timeoutMs, maxBuffer: 4 * 1024 * 1024, windowsHide: true, encoding: 'utf8' };
       if (win) opts.cwd = path.win32.join(sysRoot(), 'System32');
-      childProcess.execFile(file, args, opts, (err, stdout) => resolve(err ? null : { stdout: stdout || '' }));
+      execFile(file, args, opts, (err, stdout) => {
+        const out = typeof stdout === 'string' ? stdout : '';
+        if (!err) resolve({ stdout: out });
+        else if (!err.killed && out.trim()) resolve({ stdout: out });
+        else resolve(null);
+      });
     } catch {
       resolve(null);
     }
@@ -33,6 +40,12 @@ const sameModel = (a, b) => {
   const x = norm(a); const y = norm(b);
   return Boolean(x && y) && (x === y || x.includes(y) || y.includes(x));
 };
+// Prima la corrispondenza esatta (normalizzata), poi quella parziale: «RTX 4060» non prende «RTX 4060 Ti».
+function findModel(list, model, skip = () => false) {
+  const ok = (x, k) => !skip(k) && x;
+  const exact = list.findIndex((x, k) => ok(x, k) && norm(x.model) === norm(model) && norm(model));
+  return exact >= 0 ? exact : list.findIndex((x, k) => ok(x, k) && sameModel(x.model, model));
+}
 const roundHalf = (n) => Math.round(n * 2) / 2;
 const bytesToGbHalf = (b) => (Number.isFinite(b) && b > 0 ? roundHalf(b / 1024 ** 3) : null);
 
@@ -95,18 +108,20 @@ async function detectHardware({
     let vramGb = null;
     let source = null;
     if (vendor === 'nvidia' && smi.length) {
-      let i = smi.findIndex((s, k) => !usedSmi.has(k) && sameModel(s.model, model));
+      let i = findModel(smi, model, (k) => usedSmi.has(k));
       if (i < 0 && nvidiaIdx < smi.length && !usedSmi.has(nvidiaIdx)) i = nvidiaIdx;
       nvidiaIdx += 1;
       if (i >= 0) { usedSmi.add(i); vramGb = smi[i].vramGb; source = 'nvidia-smi'; }
     }
     if (vramGb === null && reg.length) {
-      const r = reg.find((x) => sameModel(x.model, model));
+      const ri = findModel(reg, model);
+      const r = ri >= 0 ? reg[ri] : null;
       if (r) { vramGb = r.vramGb; source = 'registry'; }
     }
     if (vramGb === null && vendor !== 'apple') {
       const v = mibToGb(c.vram);
-      if (v !== null) { vramGb = v; source = 'si'; }
+      // Le schede dedicate con 4 GB o meno da si sono quasi sempre il limite a 32 bit di WMI: non è un dato vero.
+      if (v !== null && !(dedicated && v <= 4.1)) { vramGb = v; source = 'si'; }
     }
     gpus.push({ vendor, model: model || '', vramGb, dedicated, source });
   }

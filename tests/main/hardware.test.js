@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest';
 
 const require = createRequire(import.meta.url);
 const { parseNvidiaSmi, parseRegistryVram, classifyGpu } = require('../../src/main/hardware-parse');
-const { detectHardware } = require('../../src/main/hardware');
+const { detectHardware, run } = require('../../src/main/hardware');
 
 const fx = (name) => readFileSync(new URL(`../fixtures/${name}`, import.meta.url), 'utf8');
 const gfx = (name) => JSON.parse(fx(name));
@@ -34,6 +34,10 @@ describe('parser', () => {
     expect(c('AMD Radeon RX 7800 XT', 'AMD')).toEqual({ vendor: 'amd', dedicated: true });
     expect(c('NVIDIA GeForce RTX 4070', 'NVIDIA')).toEqual({ vendor: 'nvidia', dedicated: true });
     expect(c('Intel(R) Arc(TM) A770', 'Intel Corporation')).toEqual({ vendor: 'intel', dedicated: true });
+    expect(c('Intel(R) Arc(TM) A770 Graphics', 'Intel Corporation').dedicated).toBe(true);
+    expect(c('Intel(R) Arc(TM) B580 Graphics', 'Intel Corporation').dedicated).toBe(true);
+    expect(c('Intel(R) Arc(TM) Graphics', 'Intel Corporation').dedicated).toBe(false);
+    expect(c('Intel(R) Arc(TM) 140V GPU', 'Intel Corporation').dedicated).toBe(false);
   });
 });
 
@@ -113,5 +117,52 @@ describe('detectHardware', () => {
     const p = await detectHardware({ si: makeSi({ graphics: g }), run: makeRun(), platform: 'win32', arch: 'x64' });
     expect(p.gpus[0]).toMatchObject({ vramGb: null, source: null });
     expect(p.notes).toContain('hw.vramUnknown');
+  });
+});
+
+describe('detectHardware, casi limite', () => {
+  it('due NVIDIA: abbinamento esatto prima del parziale (RTX 4060 non prende RTX 4060 Ti)', async () => {
+    const g = { controllers: [
+      { vendor: 'NVIDIA', model: 'NVIDIA GeForce RTX 4060 Ti', vram: 4095 },
+      { vendor: 'NVIDIA', model: 'NVIDIA GeForce RTX 4060', vram: 4095 },
+    ] };
+    const smi = 'NVIDIA GeForce RTX 4060, 8188\nNVIDIA GeForce RTX 4060 Ti, 16380\n';
+    const p = await detectHardware({ si: makeSi({ graphics: g }), run: makeRun({ smi }), platform: 'win32', arch: 'x64' });
+    expect(p.gpus.map((x) => [x.model, x.vramGb])).toEqual([['NVIDIA GeForce RTX 4060 Ti', 16], ['NVIDIA GeForce RTX 4060', 8]]);
+    const q = await detectHardware({
+      si: makeSi({ graphics: { controllers: [{ vendor: 'NVIDIA', model: 'NVIDIA GeForce RTX 3090' }, { vendor: 'NVIDIA', model: 'NVIDIA GeForce GTX 1060 6GB' }] } }),
+      run: makeRun({ smi: fx('nvidia-smi-multi.csv') }), platform: 'win32', arch: 'x64',
+    });
+    expect(q.gpus.map((x) => x.vramGb)).toEqual([24, 6]);
+  });
+
+  it('registro senza DriverDesc: non abbina e si cade su si', async () => {
+    const g = { controllers: [{ vendor: 'NVIDIA', model: 'NVIDIA GeForce RTX 4070', vram: 8192 }] };
+    const p = await detectHardware({ si: makeSi({ graphics: g }), run: makeRun({ 'reg-mem': fx('reg-video-amd.txt') }), platform: 'win32', arch: 'x64' });
+    expect(p.gpus[0]).toMatchObject({ vramGb: 8, source: 'si' });
+  });
+
+  it('dedicata con solo si a 4 GB (limite WMI): vramGb null e nota', async () => {
+    const p = await detectHardware({ si: makeSi({ graphics: gfx('si-graphics-nvidia.json') }), run: makeRun(), platform: 'win32', arch: 'x64' });
+    expect(p.gpus[0]).toMatchObject({ vramGb: null, source: null });
+    expect(p.notes).toContain('hw.vramUnknown');
+  });
+});
+
+describe('run', () => {
+  const fake = (err, stdout) => (_f, _a, _o, cb) => cb(err, stdout, '');
+  it('uscita non zero con output: lo restituisce', async () => {
+    expect(await run('reg', [], { execFile: fake(Object.assign(new Error('x'), { code: 1 }), 'dati\n') })).toEqual({ stdout: 'dati\n' });
+  });
+  it('successo', async () => {
+    expect(await run('x', [], { execFile: fake(null, 'ok') })).toEqual({ stdout: 'ok' });
+  });
+  it('binario mancante, timeout, output vuoto: null', async () => {
+    expect(await run('x', [], { execFile: fake(Object.assign(new Error('nf'), { code: 'ENOENT' }), '') })).toBeNull();
+    expect(await run('x', [], { execFile: fake(Object.assign(new Error('t'), { killed: true, signal: 'SIGTERM' }), 'parziale') })).toBeNull();
+    expect(await run('x', [], { execFile: fake(new Error('e'), '') })).toBeNull();
+  });
+  it('non lancia mai', async () => {
+    expect(await run('x', [], { execFile: () => { throw new Error('boom'); } })).toBeNull();
   });
 });
