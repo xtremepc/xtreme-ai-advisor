@@ -1,0 +1,52 @@
+@font-face {
+  font-family: 'Archivo';
+  src: url('fonts/Archivo[wdth,wght].woff2') format('woff2');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+}
+:root {
+  --alluminio: #D7DADD;
+  --pannello: #E6E8EA;
+  --bordo: #C3C7CB;
+  --inchiostro: #1C1D1F;
+  --grigio: #5F646A;
+  --rosso: #C1272D;
+  --ok: #2E7D4F;
+  --ocra: #E0A100;
+  --normale: #8E959C;
+  --fuoco: #2F7DF6;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--alluminio);
+  color: var(--inchiostro);
+  font-family: 'Archivo', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  user-select: none;
+}
+button { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+
+/* Fuoco da tastiera sempre visibile */
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--fuoco); outline-offset: 2px; border-radius: 6px; }
+
+.app { display: flex; height: 100vh; min-height: 0; }
+
+/* ---------- Barra laterale ---------- */
+.side {
+  width: 178px; flex: none; padding: 20px 16px; display: flex; flex-direction: column;
+  background: var(--inchiostro);
+}
+.brand { display: flex; align-items: center; gap: 7px; margin-bottom: 28px; }
+.brand-logo { height: 16px; width: auto; display: block; }
+.brand-word { font-weight: 600; font-size: 14px; color: #fff; letter-spacing: .1px; }
+
+/* ---------- Pagina ---------- */
+.main { flex: 1; min-width: 0; overflow: auto; padding: 28px 32px; }
+.view-title { margin: 0 0 6px; font-size: 22px; font-weight: 600; }
+.view-sub { margin: 0; color: var(--grigio); font-size: 14px; }

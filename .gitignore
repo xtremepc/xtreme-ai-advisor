@@ -3,3 +3,6 @@ dist/
 release/
 .DS_Store
 .superpowers/
+shots/
+test-results/
+playwright-report/

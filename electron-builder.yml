@@ -1,0 +1,78 @@
+appId: it.xtremepc.aiadvisor
+productName: Xtreme AI Advisor
+copyright: Copyright © 2026 Xtreme Pc s.a.s. di Ferrero Carlo & C.
+
+directories:
+  output: release
+  buildResources: build
+
+# main e src/shared restano CommonJS, preload e pagina sono in dist/. Niente test, script o documenti in app.asar.
+files:
+  - dist/**
+  - src/main/**
+  - src/shared/**
+  - package.json
+
+# Catalogo incluso, fuori da app.asar: il main lo legge da process.resourcesPath/data (src/main/paths.js).
+extraResources:
+  - from: data/catalogo.json
+    to: data/catalogo.json
+
+mac:
+  target:
+    - target: dmg
+      # universal = un solo .dmg per Apple Silicon e Intel
+      arch: [arm64, x64, universal]
+  category: public.app-category.utilities
+  icon: build/icon.png
+  # Nessun certificato: firma ad hoc ("-"). Senza firma (null) macOS dichiara il pacchetto "danneggiato".
+  identity: "-"
+  hardenedRuntime: false
+  extraResources:
+    - from: LICENZA.txt
+      to: LICENZA.txt
+    # Note di terze parti (su Windows stanno accanto all'exe, vedi win.extraFiles).
+    - from: THIRD-PARTY-NOTICES.txt
+      to: THIRD-PARTY-NOTICES.txt
+
+dmg:
+  artifactName: Xtreme-AI-Advisor-${version}-mac-${arch}.${ext}
+  # Nella finestra del .dmg, accanto all'app, c'è anche la licenza d'uso.
+  contents:
+    - x: 130
+      y: 220
+    - x: 410
+      y: 220
+      type: link
+      path: /Applications
+    - x: 270
+      y: 360
+      type: file
+      path: LICENZA.txt
+
+win:
+  target:
+    - target: zip
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+  icon: build/icon.png
+  artifactName: Xtreme-AI-Advisor-${version}-win-x64.${ext}
+  # La licenza d'uso e le note di terze parti accanto all'exe nello zip. Nel portable finiscono
+  # nella cartella temporanea in cui si estrae: lì si leggono dall'app.
+  extraFiles:
+    - from: LICENZA.txt
+      to: LICENZA.txt
+    - from: THIRD-PARTY-NOTICES.txt
+      to: THIRD-PARTY-NOTICES.txt
+
+portable:
+  artifactName: Xtreme-AI-Advisor-${version}-win-x64-portable.exe
+
+# Fusibili di Electron nel binario distribuito: niente ELECTRON_RUN_AS_NODE, niente
+# --inspect da riga di comando, codice caricato solo da app.asar.
+# (Il test di fumo usa Electron da node_modules, senza fusibili.)
+electronFuses:
+  runAsNode: false
+  enableNodeCliInspectArguments: false
+  onlyLoadAppFromAsar: true
