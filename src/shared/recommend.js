@@ -4,6 +4,8 @@ const { TEXT_CATEGORY_IDS } = require('./catalog-schema');
 const SEARCH = 'https://huggingface.co/models?search=';
 const LB_SOURCE = { name: 'OpenEvals local-llm-leaderboard', url: 'https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard', date: null };
 const FIT_ORDER = { ok: 0, slow: 1, no: 2 };
+// Modelli «senza filtri» (uncensored, abliterated): mai proposti, nemmeno come nuovi della classifica.
+const UNFILTERED = /uncensored|abliterated/i;
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 
 // Candidati: varianti del catalogo (unite alle righe della classifica per lbKey) + righe della classifica
@@ -35,7 +37,7 @@ function buildCandidates(catalog, lbRows, hfStats) {
     }
   }
   for (const r of rows) {
-    if (used.has(r.key)) continue;
+    if (used.has(r.key) || UNFILTERED.test(`${r.baseModel} ${r.model}`)) continue;
     out.push({
       model: {
         id: `lb:${r.baseModel}`, name: r.baseModel, categories: ['agents'], hfRepo: null, isNew: true,
@@ -88,6 +90,10 @@ function pool(allPicks, fit, split) {
   return lb.length ? lb : bestPerModel(picks.filter((p) => p.scoreKind !== 'leaderboard'), fit);
 }
 
+// Indice della classifica di un candidato: quello in tempo reale o, senza la riga (classifica non raggiungibile o
+// riga sparita), quello copiato nel catalogo per la stessa lbKey. Stessa scala: non si mescola con gli altri punteggi.
+const lbScore = (c) => (isNum(c.lbIndex) ? c.lbIndex : (c.variant.lbKey && isNum(c.catalogScore) ? c.catalogScore : null));
+
 // -> {[categoryId]: {best, alternatives (max 2), all, reason: 'ok'|'slowOnly'|'none'}}
 // Pick = {model, variant, fit, score, scoreKind, diskOk}. Varianti senza punteggio non entrano mai.
 // opts.categories (elenco del catalogo, con `text`) dà anche le categorie senza candidati.
@@ -99,14 +105,14 @@ function recommend(candidates, budget, { diskFreeGb = null, categories = null } 
     // In `agents` un modello con almeno una variante abbinata alla classifica si rappresenta solo con quelle:
     // le sue varianti solo-catalogo si ignorano (un modello, una variante, una scala in tutte e tre le liste).
     const matched = new Set(split
-      ? candidates.filter((c) => c.categories.includes(cat.id) && isNum(c.lbIndex)).map((c) => c.model.id)
+      ? candidates.filter((c) => c.categories.includes(cat.id) && isNum(lbScore(c))).map((c) => c.model.id)
       : []);
     const picks = [];
     for (const c of candidates) {
       if (!c.categories.includes(cat.id)) continue;
-      if (split && matched.has(c.model.id) && !isNum(c.lbIndex)) continue;
-      const useLb = split && isNum(c.lbIndex);
-      const score = useLb ? c.lbIndex : c.catalogScore;
+      if (split && matched.has(c.model.id) && !isNum(lbScore(c))) continue;
+      const useLb = split && isNum(lbScore(c));
+      const score = useLb ? lbScore(c) : c.catalogScore;
       if (!isNum(score)) continue;
       picks.push({
         model: c.model, variant: c.variant, fit: fitVariant(c.variant, budget, { text: !!cat.text }),

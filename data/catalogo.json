@@ -1,167 +1,3143 @@
 {
   "schema": 1,
   "updated": "2026-12-28",
-  "_prova": true,
   "categories": [
     {
       "id": "agents",
       "name": {
         "it": "Agenti e codice",
-        "en": "Agents and code"
+        "en": "Agents and coding"
       },
       "text": true
     },
     {
       "id": "chat",
       "name": {
-        "it": "Chat",
-        "en": "Chat"
+        "it": "Chat e scrittura",
+        "en": "Chat and writing"
       },
       "text": true
     },
     {
       "id": "vision",
       "name": {
-        "it": "Visione",
-        "en": "Vision"
+        "it": "Visione e documenti",
+        "en": "Vision and documents"
       },
       "text": true
     },
     {
       "id": "image",
       "name": {
-        "it": "Immagini",
-        "en": "Images"
+        "it": "Creazione immagini",
+        "en": "Image creation"
       },
       "text": false
     },
     {
       "id": "video",
       "name": {
-        "it": "Video",
-        "en": "Video"
+        "it": "Creazione video",
+        "en": "Video creation"
       },
       "text": false
     },
     {
-      "id": "voice",
+      "id": "stt",
       "name": {
-        "it": "Voce",
-        "en": "Voice"
+        "it": "Trascrizione vocale",
+        "en": "Speech to text"
+      },
+      "text": false
+    },
+    {
+      "id": "tts",
+      "name": {
+        "it": "Sintesi vocale",
+        "en": "Text to speech"
       },
       "text": false
     }
   ],
   "models": [
     {
-      "id": "prova-agent",
-      "name": "Modello di prova agenti",
+      "id": "unsloth-deepseek-v4-1-flash-1017-gguf",
+      "name": "DeepSeek-V4.1-Flash 1017 (unsloth)",
       "categories": [
-        "agents",
-        "chat"
+        "agents"
       ],
-      "hfRepo": "example-org/prova-agent",
+      "hfRepo": "unsloth/DeepSeek-V4.1-Flash-1017-GGUF",
+      "license": "mit",
+      "commercial": true,
+      "apps": [
+        "LM Studio",
+        "Unsloth Studio"
+      ],
+      "note": {
+        "it": "DeepSeek-V4.1-Flash 1017 in formato GGUF, quantizzato da unsloth; provato nella classifica agentica OpenEvals.",
+        "en": "DeepSeek-V4.1-Flash 1017 as GGUF, quantized by unsloth; tested in the OpenEvals agentic leaderboard."
+      },
+      "scoreSource": {
+        "name": "OpenEvals Local LLM Leaderboard (indice agentico: DeepSWE + Terminal-Bench 2.1)",
+        "url": "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard",
+        "date": "2026-12-28"
+      },
+      "variants": [
+        {
+          "quant": "UD-Q2_K_XL",
+          "file": "UD-Q2_K_XL/",
+          "fileGb": 334.79,
+          "minVramGb": 201.3,
+          "minUnifiedGb": 337.2,
+          "score": 81.4,
+          "estimate": false,
+          "lbKey": "dsf-q2kxl"
+        }
+      ]
+    },
+    {
+      "id": "unsloth-deepseek-v4-1-flash-1214-gguf",
+      "name": "DeepSeek-V4.1-Flash 1214 (unsloth)",
+      "categories": [
+        "agents"
+      ],
+      "hfRepo": "unsloth/DeepSeek-V4.1-Flash-1214-GGUF",
+      "license": "mit",
+      "commercial": true,
+      "apps": [
+        "LM Studio",
+        "Unsloth Studio"
+      ],
+      "note": {
+        "it": "DeepSeek-V4.1-Flash 1214 in formato GGUF, quantizzato da unsloth; provato nella classifica agentica OpenEvals.",
+        "en": "DeepSeek-V4.1-Flash 1214 as GGUF, quantized by unsloth; tested in the OpenEvals agentic leaderboard."
+      },
+      "scoreSource": {
+        "name": "OpenEvals Local LLM Leaderboard (indice agentico: DeepSWE + Terminal-Bench 2.1)",
+        "url": "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard",
+        "date": "2026-12-28"
+      },
+      "variants": [
+        {
+          "quant": "UD-IQ1_S",
+          "file": "UD-IQ1_S/",
+          "fileGb": 232.98,
+          "minVramGb": 124.2,
+          "minUnifiedGb": 235.4,
+          "score": 78.0,
+          "estimate": false,
+          "lbKey": "dsf-iq1s"
+        },
+        {
+          "quant": "UD-IQ2_XXS",
+          "file": "UD-IQ2_XXS/",
+          "fileGb": 300.48,
+          "minVramGb": 167.0,
+          "minUnifiedGb": 302.9,
+          "score": 77.65,
+          "estimate": false,
+          "lbKey": "dsf-iq2xxs"
+        }
+      ]
+    },
+    {
+      "id": "unsloth-nemochonk-nano-95b-a7b-preview-gguf",
+      "name": "NemoChonk-Nano-95B-A7B Preview (unsloth)",
+      "categories": [
+        "agents"
+      ],
+      "hfRepo": "unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+      "license": "mistral-5-ecosystem-open-weight-license",
+      "commercial": null,
+      "apps": [
+        "LM Studio",
+        "Unsloth Studio"
+      ],
+      "note": {
+        "it": "NemoChonk-Nano-95B-A7B Preview in formato GGUF, quantizzato da unsloth; provato nella classifica agentica OpenEvals.",
+        "en": "NemoChonk-Nano-95B-A7B Preview as GGUF, quantized by unsloth; tested in the OpenEvals agentic leaderboard."
+      },
+      "scoreSource": {
+        "name": "OpenEvals Local LLM Leaderboard (indice agentico: DeepSWE + Terminal-Bench 2.1)",
+        "url": "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard",
+        "date": "2026-12-28"
+      },
+      "variants": [
+        {
+          "quant": "UD-Q8_K_XL",
+          "file": "UD-Q8_K_XL/",
+          "fileGb": 58.02,
+          "minVramGb": 60.6,
+          "minUnifiedGb": 62.2,
+          "score": 77.8,
+          "estimate": false,
+          "lbKey": "nemo-q8-gt-max"
+        },
+        {
+          "quant": "UD-Q4_K_XL",
+          "file": "UD-Q4_K_XL/",
+          "fileGb": 53.38,
+          "minVramGb": 56.7,
+          "minUnifiedGb": 57.6,
+          "score": 76.5,
+          "estimate": false,
+          "lbKey": "nemo-q4-gt-max"
+        }
+      ]
+    },
+    {
+      "id": "unsloth-muse-glimmer-1-5-30b-gguf",
+      "name": "Muse Glimmer 1.5 (unsloth)",
+      "categories": [
+        "agents"
+      ],
+      "hfRepo": "unsloth/Muse-Glimmer-1.5-30B-GGUF",
       "license": "apache-2.0",
       "commercial": true,
       "apps": [
-        "LM Studio"
+        "LM Studio",
+        "Unsloth Studio"
       ],
       "note": {
-        "it": "Modello di prova.",
-        "en": "Test model."
+        "it": "Muse Glimmer 1.5 in formato GGUF, quantizzato da unsloth; provato nella classifica agentica OpenEvals.",
+        "en": "Muse Glimmer 1.5 as GGUF, quantized by unsloth; tested in the OpenEvals agentic leaderboard."
       },
       "scoreSource": {
-        "name": "prova",
+        "name": "OpenEvals Local LLM Leaderboard (indice agentico: DeepSWE + Terminal-Bench 2.1)",
+        "url": "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard",
+        "date": "2026-12-28"
+      },
+      "variants": [
+        {
+          "quant": "UD-Q5_K_XL",
+          "file": "Muse-Glimmer-1.5-30B-UD-Q5_K_XL.gguf",
+          "fileGb": 21.78,
+          "minVramGb": 25.4,
+          "minUnifiedGb": 26.9,
+          "score": 75.9,
+          "estimate": false,
+          "lbKey": "muse15-q5kxl"
+        },
+        {
+          "quant": "UD-Q5_K_M",
+          "file": "Muse-Glimmer-1.5-30B-UD-Q5_K_M.gguf",
+          "fileGb": 19.19,
+          "minVramGb": 23.2,
+          "minUnifiedGb": 24.3,
+          "score": 75.6,
+          "estimate": false,
+          "lbKey": "muse15-q5km"
+        },
+        {
+          "quant": "Q8_0",
+          "file": "Muse-Glimmer-1.5-30B-Q8_0.gguf",
+          "fileGb": 29.61,
+          "minVramGb": 33.3,
+          "minUnifiedGb": 34.7,
+          "score": 75.3,
+          "estimate": false,
+          "lbKey": "muse15-q8"
+        },
+        {
+          "quant": "NVFP4",
+          "file": "Muse-Glimmer-1.5-30B-NVFP4.gguf",
+          "fileGb": 16.36,
+          "minVramGb": 20.0,
+          "minUnifiedGb": 21.4,
+          "score": 74.4,
+          "estimate": false,
+          "lbKey": "muse15-nvfp4"
+        },
+        {
+          "quant": "UD-Q4_K_XL",
+          "file": "Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf",
+          "fileGb": 15.69,
+          "minVramGb": 20.0,
+          "minUnifiedGb": 20.8,
+          "score": 71.2,
+          "estimate": false,
+          "lbKey": "muse15-q4"
+        }
+      ]
+    },
+    {
+      "id": "ista-daslab-nemochonk-nano-95b-a7b-preview-gsq-rco-gguf",
+      "name": "NemoChonk-Nano-95B-A7B Preview GSQ-RCO (ISTA-DASLab)",
+      "categories": [
+        "agents"
+      ],
+      "hfRepo": "ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF",
+      "license": "mistral-5-ecosystem-open-weight-license",
+      "commercial": null,
+      "apps": [
+        "LM Studio",
+        "Unsloth Studio"
+      ],
+      "note": {
+        "it": "NemoChonk-Nano-95B-A7B Preview GSQ-RCO in formato GGUF, quantizzato da ISTA-DASLab; provato nella classifica agentica OpenEvals.",
+        "en": "NemoChonk-Nano-95B-A7B Preview GSQ-RCO as GGUF, quantized by ISTA-DASLab; tested in the OpenEvals agentic leaderboard."
+      },
+      "scoreSource": {
+        "name": "OpenEvals Local LLM Leaderboard (indice agentico: DeepSWE + Terminal-Bench 2.1)",
+        "url": "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard",
+        "date": "2026-12-28"
+      },
+      "variants": [
+        {
+          "quant": "GSQ-RCO IQ3_S",
+          "file": "NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ3_S.gguf",
+          "fileGb": 39.97,
+          "minVramGb": 42.5,
+          "minUnifiedGb": 44.2,
+          "score": 75.15,
+          "estimate": false,
+          "lbKey": "nemogsq-iq3s"
+        },
+        {
+          "quant": "GSQ-RCO IQ2_XS",
+          "file": "NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ2_XS.gguf",
+          "fileGb": 31.09,
+          "minVramGb": 33.7,
+          "minUnifiedGb": 35.3,
+          "score": 74.15,
+          "estimate": false,
+          "lbKey": "nemogsq-iq2xs"
+        },
+        {
+          "quant": "GSQ-RCO IQ3_XXS",
+          "file": "NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ3_XXS.gguf",
+          "fileGb": 37.01,
+          "minVramGb": 39.6,
+          "minUnifiedGb": 41.2,
+          "score": 73.85,
+          "estimate": false,
+          "lbKey": "nemogsq-iq3xxs"
+        },
+        {
+          "quant": "GSQ-RCO IQ2_S",
+          "file": "NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ2_S.gguf",
+          "fileGb": 34.05,
+          "minVramGb": 36.6,
+          "minUnifiedGb": 38.2,
+          "score": 70.55,
+          "estimate": false,
+          "lbKey": "nemogsq-iq2s"
+        },
+        {
+          "quant": "GSQ-RCO IQ2_XXS",
+          "file": "NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ2_XXS.gguf",
+          "fileGb": 28.14,
+          "minVramGb": 30.7,
+          "minUnifiedGb": 32.3,
+          "score": 70.55,
+          "estimate": false,
+          "lbKey": "nemogsq-iq2xxs"
+        }
+      ]
+    },
+    {
+      "id": "ista-daslab-muse-glimmer-1-5-30b-gsq-rco-gguf",
+      "name": "Muse Glimmer 1.5 GSQ-RCO (ISTA-DASLab)",
+      "categories": [
+        "agents"
+      ],
+      "hfRepo": "ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF",
+      "license": "apache-2.0",
+      "commercial": true,
+      "apps": [
+        "LM Studio",
+        "Unsloth Studio"
+      ],
+      "note": {
+        "it": "Muse Glimmer 1.5 GSQ-RCO in formato GGUF, quantizzato da ISTA-DASLab; provato nella classifica agentica OpenEvals.",
+        "en": "Muse Glimmer 1.5 GSQ-RCO as GGUF, quantized by ISTA-DASLab; tested in the OpenEvals agentic leaderboard."
+      },
+      "scoreSource": {
+        "name": "OpenEvals Local LLM Leaderboard (indice agentico: DeepSWE + Terminal-Bench 2.1)",
+        "url": "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard",
+        "date": "2026-12-28"
+      },
+      "variants": [
+        {
+          "quant": "IQ3_S",
+          "file": "Muse-Glimmer-1.5-30B-GSQ-RCO-IQ3_S.gguf",
+          "fileGb": 13.44,
+          "minVramGb": 15.8,
+          "minUnifiedGb": 18.5,
+          "score": 73.3,
+          "estimate": false,
+          "lbKey": "muse15gsq-iq3s"
+        },
+        {
+          "quant": "IQ3_XXS",
+          "file": "Muse-Glimmer-1.5-30B-GSQ-RCO-IQ3_XXS.gguf",
+          "fileGb": 12.63,
+          "minVramGb": 15.0,
+          "minUnifiedGb": 17.7,
+          "score": 71.45,
+          "estimate": false,
+          "lbKey": "muse15gsq-iq3xxs"
+        },
+        {
+          "quant": "IQ2_XS",
+          "file": "Muse-Glimmer-1.5-30B-GSQ-RCO-IQ2_XS.gguf",
+          "fileGb": 10.99,
+          "minVramGb": 13.4,
+          "minUnifiedGb": 16.1,
+          "score": 70.05,
+          "estimate": false,
+          "lbKey": "muse15gsq-iq2xs"
+        },
+        {
+          "quant": "IQ2_S",
+          "file": "Muse-Glimmer-1.5-30B-GSQ-RCO-IQ2_S.gguf",
+          "fileGb": 11.81,
+          "minVramGb": 14.2,
+          "minUnifiedGb": 16.9,
+          "score": 69.5,
+          "estimate": false,
+          "lbKey": "muse15gsq-iq2s"
+        }
+      ]
+    },
+    {
+      "id": "oracomputing-muse-glimmer-1-5-30b-ora-gguf",
+      "name": "Muse Glimmer 1.5 Ora (oracomputing)",
+      "categories": [
+        "agents"
+      ],
+      "hfRepo": "oracomputing/Muse-Glimmer-1.5-30B-Ora-GGUF",
+      "license": "apache-2.0",
+      "commercial": true,
+      "apps": [
+        "LM Studio",
+        "Unsloth Studio"
+      ],
+      "note": {
+        "it": "Muse Glimmer 1.5 Ora in formato GGUF, quantizzato da oracomputing; provato nella classifica agentica OpenEvals.",
+        "en": "Muse Glimmer 1.5 Ora as GGUF, quantized by oracomputing; tested in the OpenEvals agentic leaderboard."
+      },
+      "scoreSource": {
+        "name": "OpenEvals Local LLM Leaderboard (indice agentico: DeepSWE + Terminal-Bench 2.1)",
+        "url": "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard",
+        "date": "2026-12-28"
+      },
+      "variants": [
+        {
+          "quant": "2.5bpw",
+          "file": "Muse-Glimmer-1.5-30B-Ora-2.5bpw.gguf",
+          "fileGb": 8.88,
+          "minVramGb": 13.5,
+          "minUnifiedGb": 14.0,
+          "score": 73.1,
+          "estimate": false,
+          "lbKey": "muse15ora-2p5"
+        },
+        {
+          "quant": "3.1bpw",
+          "file": "Muse-Glimmer-1.5-30B-Ora-3.1bpw.gguf",
+          "fileGb": 10.74,
+          "minVramGb": 15.3,
+          "minUnifiedGb": 15.8,
+          "score": 72.85,
+          "estimate": false,
+          "lbKey": "muse15ora-3p1"
+        }
+      ]
+    },
+    {
+      "id": "magnitudedev-muse-glimmer-1-5-30b-gguf",
+      "name": "Muse Glimmer 1.5 (magnitudedev)",
+      "categories": [
+        "agents"
+      ],
+      "hfRepo": "magnitudedev/Muse-Glimmer-1.5-30B-GGUF",
+      "license": "apache-2.0",
+      "commercial": true,
+      "apps": [
+        "LM Studio",
+        "Unsloth Studio"
+      ],
+      "note": {
+        "it": "Muse Glimmer 1.5 in formato GGUF, quantizzato da magnitudedev; provato nella classifica agentica OpenEvals.",
+        "en": "Muse Glimmer 1.5 as GGUF, quantized by magnitudedev; tested in the OpenEvals agentic leaderboard."
+      },
+      "scoreSource": {
+        "name": "OpenEvals Local LLM Leaderboard (indice agentico: DeepSWE + Terminal-Bench 2.1)",
+        "url": "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard",
+        "date": "2026-12-28"
+      },
+      "variants": [
+        {
+          "quant": "IQ3_XXS",
+          "file": "IQ3_XXS/Muse-Glimmer-1.5-30B-IQ3_XXS.gguf",
+          "fileGb": 11.29,
+          "minVramGb": 15.6,
+          "minUnifiedGb": 16.4,
+          "score": 69.85,
+          "estimate": false,
+          "lbKey": "muse15mag-iq3xxs"
+        },
+        {
+          "quant": "IQ2_XXS",
+          "file": "IQ2_XXS/Muse-Glimmer-1.5-30B-IQ2_XXS.gguf",
+          "fileGb": 8.63,
+          "minVramGb": 13.0,
+          "minUnifiedGb": 13.7,
+          "score": 59.8,
+          "estimate": false,
+          "lbKey": "muse15mag-iq2xxs"
+        }
+      ]
+    },
+    {
+      "id": "unsloth-qwen3-8-flash-next-gguf",
+      "name": "Qwen3.8-Flash-Next (unsloth)",
+      "categories": [
+        "agents"
+      ],
+      "hfRepo": "unsloth/Qwen3.8-Flash-Next-GGUF",
+      "license": "qwen-community-1.0",
+      "commercial": null,
+      "apps": [
+        "LM Studio",
+        "Unsloth Studio"
+      ],
+      "note": {
+        "it": "Qwen3.8-Flash-Next in formato GGUF, quantizzato da unsloth; provato nella classifica agentica OpenEvals.",
+        "en": "Qwen3.8-Flash-Next as GGUF, quantized by unsloth; tested in the OpenEvals agentic leaderboard."
+      },
+      "scoreSource": {
+        "name": "OpenEvals Local LLM Leaderboard (indice agentico: DeepSWE + Terminal-Bench 2.1)",
+        "url": "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard",
+        "date": "2026-12-28"
+      },
+      "variants": [
+        {
+          "quant": "UD-Q4_K_XL",
+          "file": "UD-Q4_K_XL/",
+          "fileGb": 111.33,
+          "minVramGb": 90.8,
+          "minUnifiedGb": 120.2,
+          "score": 67.95,
+          "estimate": false,
+          "lbKey": "q38fn-q4"
+        },
+        {
+          "quant": "UD-Q2_K_XL",
+          "file": "UD-Q2_K_XL/",
+          "fileGb": 79.58,
+          "minVramGb": 59.3,
+          "minUnifiedGb": 88.5,
+          "score": 64.75,
+          "estimate": false,
+          "lbKey": "q38fn-q2"
+        },
+        {
+          "quant": "UD-IQ1_S",
+          "file": "UD-IQ1_S/",
+          "fileGb": 66.38,
+          "minVramGb": 46.1,
+          "minUnifiedGb": 75.3,
+          "score": 56.7,
+          "estimate": false,
+          "lbKey": "q38fn-iq1"
+        }
+      ]
+    },
+    {
+      "id": "quasar-qat-qwen4-35b-a3b-gguf",
+      "name": "Qwen4-35B-A3B QUASAR (QUASAR-QAT)",
+      "categories": [
+        "agents"
+      ],
+      "hfRepo": "QUASAR-QAT/Qwen4-35B-A3B-GGUF",
+      "license": "apache-2.0",
+      "commercial": true,
+      "apps": [
+        "LM Studio",
+        "Unsloth Studio"
+      ],
+      "note": {
+        "it": "Qwen4-35B-A3B QUASAR in formato GGUF, quantizzato da QUASAR-QAT; provato nella classifica agentica OpenEvals.",
+        "en": "Qwen4-35B-A3B QUASAR as GGUF, quantized by QUASAR-QAT; tested in the OpenEvals agentic leaderboard."
+      },
+      "scoreSource": {
+        "name": "OpenEvals Local LLM Leaderboard (indice agentico: DeepSWE + Terminal-Bench 2.1)",
+        "url": "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard",
+        "date": "2026-12-28"
+      },
+      "variants": [
+        {
+          "quant": "Q8_0",
+          "file": "Qwen4-35B-A3B-QUASAR-Q8_0-00001-of-00002.gguf",
+          "fileGb": 60.37,
+          "minVramGb": 45.3,
+          "minUnifiedGb": 67.6,
+          "score": 62.75,
+          "estimate": false,
+          "lbKey": "quasar-q8"
+        },
+        {
+          "quant": "Q4_K_XL",
+          "file": "Qwen4-35B-A3B-QUASAR-Q4_K_XL-00001-of-00002.gguf",
+          "fileGb": 35.11,
+          "minVramGb": 30.4,
+          "minUnifiedGb": 42.3,
+          "score": 59.6,
+          "estimate": false,
+          "lbKey": "quasar-q4xl"
+        },
+        {
+          "quant": "Q4_K_M",
+          "file": "Qwen4-35B-A3B-QUASAR-Q4_K_M-00001-of-00002.gguf",
+          "fileGb": 33.06,
+          "minVramGb": 28.3,
+          "minUnifiedGb": 40.2,
+          "score": 59.35,
+          "estimate": false,
+          "lbKey": "quasar-q4km"
+        },
+        {
+          "quant": "IQ3_S",
+          "file": "Qwen4-35B-A3B-QUASAR-IQ3_S-00001-of-00002.gguf",
+          "fileGb": 28.11,
+          "minVramGb": 23.5,
+          "minUnifiedGb": 35.3,
+          "score": 57.3,
+          "estimate": false,
+          "lbKey": "quasar-iq3s"
+        },
+        {
+          "quant": "IQ2_S",
+          "file": "Qwen4-35B-A3B-QUASAR-IQ2_S-00001-of-00002.gguf",
+          "fileGb": 24.9,
+          "minVramGb": 20.3,
+          "minUnifiedGb": 32.1,
+          "score": 53.2,
+          "estimate": false,
+          "lbKey": "quasar-iq2s"
+        },
+        {
+          "quant": "Q2_K_XL",
+          "file": "Qwen4-35B-A3B-QUASAR-Q2_K_XL-00001-of-00002.gguf",
+          "fileGb": 25.52,
+          "minVramGb": 20.9,
+          "minUnifiedGb": 32.7,
+          "score": 48.15,
+          "estimate": false,
+          "lbKey": "quasar-q2kxl"
+        },
+        {
+          "quant": "IQ1_S",
+          "file": "Qwen4-35B-A3B-QUASAR-IQ1_S-00001-of-00002.gguf",
+          "fileGb": 21.26,
+          "minVramGb": 16.6,
+          "minUnifiedGb": 28.5,
+          "score": 32.85,
+          "estimate": false,
+          "lbKey": "quasar-iq1s"
+        }
+      ]
+    },
+    {
+      "id": "unsloth-qwen4-35b-a3b-gguf",
+      "name": "Qwen4-35B-A3B (unsloth)",
+      "categories": [
+        "agents"
+      ],
+      "hfRepo": "unsloth/Qwen4-35B-A3B-GGUF",
+      "license": "apache-2.0",
+      "commercial": true,
+      "apps": [
+        "LM Studio",
+        "Unsloth Studio"
+      ],
+      "note": {
+        "it": "Qwen4-35B-A3B in formato GGUF, quantizzato da unsloth; provato nella classifica agentica OpenEvals.",
+        "en": "Qwen4-35B-A3B as GGUF, quantized by unsloth; tested in the OpenEvals agentic leaderboard."
+      },
+      "scoreSource": {
+        "name": "OpenEvals Local LLM Leaderboard (indice agentico: DeepSWE + Terminal-Bench 2.1)",
+        "url": "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard",
+        "date": "2026-12-28"
+      },
+      "variants": [
+        {
+          "quant": "Q8_0",
+          "file": "Q8_0/",
+          "fileGb": 59.99,
+          "minVramGb": 44.9,
+          "minUnifiedGb": 67.2,
+          "score": 62.1,
+          "estimate": false,
+          "lbKey": "qwen4-q8"
+        },
+        {
+          "quant": "UD-Q2_K_XL",
+          "file": "UD-Q2_K_XL/",
+          "fileGb": 27.68,
+          "minVramGb": 23.1,
+          "minUnifiedGb": 34.9,
+          "score": 58.5,
+          "estimate": false,
+          "lbKey": "qwen4-q2"
+        }
+      ]
+    },
+    {
+      "id": "oracomputing-qwen4-35b-a3b-ora-gguf",
+      "name": "Qwen4-35B-A3B Ora (oracomputing)",
+      "categories": [
+        "agents"
+      ],
+      "hfRepo": "oracomputing/Qwen4-35B-A3B-Ora-GGUF",
+      "license": "apache-2.0",
+      "commercial": true,
+      "apps": [
+        "LM Studio",
+        "Unsloth Studio"
+      ],
+      "note": {
+        "it": "Qwen4-35B-A3B Ora in formato GGUF, quantizzato da oracomputing; provato nella classifica agentica OpenEvals.",
+        "en": "Qwen4-35B-A3B Ora as GGUF, quantized by oracomputing; tested in the OpenEvals agentic leaderboard."
+      },
+      "scoreSource": {
+        "name": "OpenEvals Local LLM Leaderboard (indice agentico: DeepSWE + Terminal-Bench 2.1)",
+        "url": "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard",
+        "date": "2026-12-28"
+      },
+      "variants": [
+        {
+          "quant": "2.6bpw",
+          "file": "Qwen4-35B-A3B-Ora-2.6bpw-00001-of-00002.gguf",
+          "fileGb": 23.39,
+          "minVramGb": 18.8,
+          "minUnifiedGb": 30.6,
+          "score": 58.6,
+          "estimate": false,
+          "lbKey": "qwen4ora-2p6"
+        }
+      ]
+    },
+    {
+      "id": "bottlecapai-thinkingcap-qwen4-35b-a3b-gguf",
+      "name": "ThinkingCap Qwen4-35B-A3B (bottlecapai)",
+      "categories": [
+        "agents"
+      ],
+      "hfRepo": "bottlecapai/ThinkingCap-Qwen4-35B-A3B-GGUF",
+      "license": "apache-2.0",
+      "commercial": true,
+      "apps": [
+        "LM Studio",
+        "Unsloth Studio"
+      ],
+      "note": {
+        "it": "ThinkingCap Qwen4-35B-A3B in formato GGUF, quantizzato da bottlecapai; provato nella classifica agentica OpenEvals.",
+        "en": "ThinkingCap Qwen4-35B-A3B as GGUF, quantized by bottlecapai; tested in the OpenEvals agentic leaderboard."
+      },
+      "scoreSource": {
+        "name": "OpenEvals Local LLM Leaderboard (indice agentico: DeepSWE + Terminal-Bench 2.1)",
         "url": "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard",
         "date": "2026-12-28"
       },
       "variants": [
         {
           "quant": "Q4_K_M",
-          "file": "prova-agent-Q4_K_M.gguf",
-          "fileGb": 8.5,
-          "minVramGb": 10,
-          "minUnifiedGb": 11,
-          "score": null,
+          "file": "Q4_K_M/",
+          "fileGb": 35.18,
+          "minVramGb": 30.5,
+          "minUnifiedGb": 42.4,
+          "score": 58.2,
+          "estimate": false,
+          "lbKey": "tcap-q4km"
+        },
+        {
+          "quant": "Q8_0",
+          "file": "Q8_0/",
+          "fileGb": 60.0,
+          "minVramGb": 44.9,
+          "minUnifiedGb": 67.2,
+          "score": 57.15,
+          "estimate": false,
+          "lbKey": "tcap-q8"
+        }
+      ]
+    },
+    {
+      "id": "harness-hub-qwen4-35b-a3b-pi-adapted-gguf",
+      "name": "Qwen4-35B-A3B pi-adapted (harness-hub)",
+      "categories": [
+        "agents"
+      ],
+      "hfRepo": "harness-hub/Qwen4-35B-A3B-pi-adapted-GGUF",
+      "license": "apache-2.0",
+      "commercial": true,
+      "apps": [
+        "LM Studio",
+        "Unsloth Studio"
+      ],
+      "note": {
+        "it": "Qwen4-35B-A3B pi-adapted in formato GGUF, quantizzato da harness-hub; provato nella classifica agentica OpenEvals.",
+        "en": "Qwen4-35B-A3B pi-adapted as GGUF, quantized by harness-hub; tested in the OpenEvals agentic leaderboard."
+      },
+      "scoreSource": {
+        "name": "OpenEvals Local LLM Leaderboard (indice agentico: DeepSWE + Terminal-Bench 2.1)",
+        "url": "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard",
+        "date": "2026-12-28"
+      },
+      "variants": [
+        {
+          "quant": "Q8_0",
+          "file": "Qwen4-35B-A3B-pi-adapted-Q8_0.gguf",
+          "fileGb": 59.98,
+          "minVramGb": 44.9,
+          "minUnifiedGb": 67.2,
+          "score": 56.6,
+          "estimate": false,
+          "lbKey": "qwen4-piad-q8"
+        }
+      ]
+    },
+    {
+      "id": "ukisai-swift-qwen4-35b-a3b-gguf",
+      "name": "Swift Qwen4-35B-A3B (ukisai)",
+      "categories": [
+        "agents"
+      ],
+      "hfRepo": "ukisai/Swift-Qwen4-35B-A3B-GGUF",
+      "license": "apache-2.0",
+      "commercial": true,
+      "apps": [
+        "LM Studio",
+        "Unsloth Studio"
+      ],
+      "note": {
+        "it": "Swift Qwen4-35B-A3B in formato GGUF, quantizzato da ukisai; provato nella classifica agentica OpenEvals.",
+        "en": "Swift Qwen4-35B-A3B as GGUF, quantized by ukisai; tested in the OpenEvals agentic leaderboard."
+      },
+      "scoreSource": {
+        "name": "OpenEvals Local LLM Leaderboard (indice agentico: DeepSWE + Terminal-Bench 2.1)",
+        "url": "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard",
+        "date": "2026-12-28"
+      },
+      "variants": [
+        {
+          "quant": "Q4_K_XL",
+          "file": "Q4_K_XL/",
+          "fileGb": 36.24,
+          "minVramGb": 31.6,
+          "minUnifiedGb": 43.4,
+          "score": 55.4,
+          "estimate": false,
+          "lbKey": "swift-q4"
+        }
+      ]
+    },
+    {
+      "id": "sabicap-sabi-noema-1-5-gguf",
+      "name": "sabi-noema 1.5 (sabicap)",
+      "categories": [
+        "agents"
+      ],
+      "hfRepo": "sabicap/sabi-noema-1.5-GGUF",
+      "license": "apache-2.0",
+      "commercial": true,
+      "apps": [
+        "LM Studio",
+        "Unsloth Studio"
+      ],
+      "note": {
+        "it": "sabi-noema 1.5 in formato GGUF, quantizzato da sabicap; provato nella classifica agentica OpenEvals.",
+        "en": "sabi-noema 1.5 as GGUF, quantized by sabicap; tested in the OpenEvals agentic leaderboard."
+      },
+      "scoreSource": {
+        "name": "OpenEvals Local LLM Leaderboard (indice agentico: DeepSWE + Terminal-Bench 2.1)",
+        "url": "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard",
+        "date": "2026-12-28"
+      },
+      "variants": [
+        {
+          "quant": "Q8_0",
+          "file": "sabi-noema-1.5-Q8_0.gguf",
+          "fileGb": 28.64,
+          "minVramGb": 54.8,
+          "minUnifiedGb": 56.1,
+          "score": 51.15,
+          "estimate": false,
+          "lbKey": "sabi15-q8"
+        }
+      ]
+    },
+    {
+      "id": "prithivmlmods-qwen3-8-27b-super-adapter-gguf",
+      "name": "Qwen3.8-27B super-adapter (prithivMLmods)",
+      "categories": [
+        "agents"
+      ],
+      "hfRepo": "prithivMLmods/Qwen3.8-27B-super-adapter-GGUF",
+      "license": "apache-2.0",
+      "commercial": true,
+      "apps": [
+        "LM Studio",
+        "Unsloth Studio"
+      ],
+      "note": {
+        "it": "Qwen3.8-27B super-adapter in formato GGUF, quantizzato da prithivMLmods; provato nella classifica agentica OpenEvals.",
+        "en": "Qwen3.8-27B super-adapter as GGUF, quantized by prithivMLmods; tested in the OpenEvals agentic leaderboard."
+      },
+      "scoreSource": {
+        "name": "OpenEvals Local LLM Leaderboard (indice agentico: DeepSWE + Terminal-Bench 2.1)",
+        "url": "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard",
+        "date": "2026-12-28"
+      },
+      "variants": [
+        {
+          "quant": "Q8_0",
+          "file": "Qwen3.8-27B-super-adapter.Q8_0.gguf",
+          "fileGb": 29.05,
+          "minVramGb": 47.6,
+          "minUnifiedGb": 48.9,
+          "score": 48.3,
+          "estimate": false,
+          "lbKey": "sa27-q8"
+        },
+        {
+          "quant": "Q4_K_M",
+          "file": "Qwen3.8-27B-super-adapter.Q4_K_M.gguf",
+          "fileGb": 17.01,
+          "minVramGb": 36.2,
+          "minUnifiedGb": 36.9,
+          "score": 43.45,
+          "estimate": false,
+          "lbKey": "sa27-q4km"
+        }
+      ]
+    },
+    {
+      "id": "unsloth-inkling-2-mini-gguf",
+      "name": "Inkling 2 Mini (unsloth)",
+      "categories": [
+        "agents"
+      ],
+      "hfRepo": "unsloth/Inkling-2-Mini-GGUF",
+      "license": "apache-2.0",
+      "commercial": true,
+      "apps": [
+        "LM Studio",
+        "Unsloth Studio"
+      ],
+      "note": {
+        "it": "Inkling 2 Mini in formato GGUF, quantizzato da unsloth; provato nella classifica agentica OpenEvals.",
+        "en": "Inkling 2 Mini as GGUF, quantized by unsloth; tested in the OpenEvals agentic leaderboard."
+      },
+      "scoreSource": {
+        "name": "OpenEvals Local LLM Leaderboard (indice agentico: DeepSWE + Terminal-Bench 2.1)",
+        "url": "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard",
+        "date": "2026-12-28"
+      },
+      "variants": [
+        {
+          "quant": "UD-Q4_K_XL",
+          "file": "Inkling-2-Mini-UD-Q4_K_XL.gguf",
+          "fileGb": 17.63,
+          "minVramGb": 23.0,
+          "minUnifiedGb": 23.5,
+          "score": 45.6,
+          "estimate": false,
+          "lbKey": "inkling-q4"
+        },
+        {
+          "quant": "UD-Q8_K_XL",
+          "file": "Inkling-2-Mini-UD-Q8_K_XL.gguf",
+          "fileGb": 22.87,
+          "minVramGb": 27.8,
+          "minUnifiedGb": 28.8,
+          "score": 44.55,
+          "estimate": false,
+          "lbKey": "inkling-q8"
+        },
+        {
+          "quant": "UD-Q2_K_XL",
+          "file": "Inkling-2-Mini-UD-Q2_K_XL.gguf",
+          "fileGb": 9.14,
+          "minVramGb": 14.8,
+          "minUnifiedGb": 15.0,
+          "score": 37.4,
+          "estimate": false,
+          "lbKey": "inkling-q2"
+        },
+        {
+          "quant": "UD-IQ1_S",
+          "file": "Inkling-2-Mini-UD-IQ1_S.gguf",
+          "fileGb": 7.76,
+          "minVramGb": 13.4,
+          "minUnifiedGb": 13.7,
+          "score": 34.55,
+          "estimate": false,
+          "lbKey": "inkling-iq1"
+        }
+      ]
+    },
+    {
+      "id": "unsloth-flint-v1-1-gguf",
+      "name": "Flint v1.1 (unsloth)",
+      "categories": [
+        "agents"
+      ],
+      "hfRepo": "unsloth/flint-v1.1-GGUF",
+      "license": "apache-2.0",
+      "commercial": true,
+      "apps": [
+        "LM Studio",
+        "Unsloth Studio"
+      ],
+      "note": {
+        "it": "Flint v1.1 in formato GGUF, quantizzato da unsloth; provato nella classifica agentica OpenEvals.",
+        "en": "Flint v1.1 as GGUF, quantized by unsloth; tested in the OpenEvals agentic leaderboard."
+      },
+      "scoreSource": {
+        "name": "OpenEvals Local LLM Leaderboard (indice agentico: DeepSWE + Terminal-Bench 2.1)",
+        "url": "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard",
+        "date": "2026-12-28"
+      },
+      "variants": [
+        {
+          "quant": "UD-Q4_K_XL",
+          "file": "flint-v1.1-UD-Q4_K_XL.gguf",
+          "fileGb": 25.11,
+          "minVramGb": 33.9,
+          "minUnifiedGb": 34.2,
+          "score": 36.15,
+          "estimate": false,
+          "lbKey": "flint-q4"
+        },
+        {
+          "quant": "Q8_0",
+          "file": "flint-v1.1-Q8_0.gguf",
+          "fileGb": 42.35,
+          "minVramGb": 51.1,
+          "minUnifiedGb": 51.5,
+          "score": 30.2,
+          "estimate": false,
+          "lbKey": "flint-q8"
+        },
+        {
+          "quant": "UD-Q2_K_XL",
+          "file": "flint-v1.1-UD-Q2_K_XL.gguf",
+          "fileGb": 13.61,
+          "minVramGb": 22.5,
+          "minUnifiedGb": 22.7,
+          "score": 29.55,
+          "estimate": false,
+          "lbKey": "flint-q2"
+        },
+        {
+          "quant": "UD-IQ1_M",
+          "file": "flint-v1.1-UD-IQ1_M.gguf",
+          "fileGb": 11.4,
+          "minVramGb": 20.4,
+          "minUnifiedGb": 20.5,
+          "score": 26.75,
+          "estimate": false,
+          "lbKey": "flint-iq1m"
+        }
+      ]
+    },
+    {
+      "id": "nanbeige-nanbeige4-3-3b-gguf",
+      "name": "Nanbeige4.3-3B (Nanbeige)",
+      "categories": [
+        "agents"
+      ],
+      "hfRepo": "Nanbeige/Nanbeige4.3-3B-GGUF",
+      "license": "apache-2.0",
+      "commercial": true,
+      "apps": [
+        "LM Studio",
+        "Unsloth Studio"
+      ],
+      "note": {
+        "it": "Nanbeige4.3-3B in formato GGUF, quantizzato da Nanbeige; provato nella classifica agentica OpenEvals.",
+        "en": "Nanbeige4.3-3B as GGUF, quantized by Nanbeige; tested in the OpenEvals agentic leaderboard."
+      },
+      "scoreSource": {
+        "name": "OpenEvals Local LLM Leaderboard (indice agentico: DeepSWE + Terminal-Bench 2.1)",
+        "url": "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard",
+        "date": "2026-12-28"
+      },
+      "variants": [
+        {
+          "quant": "Q8_0",
+          "file": "Nanbeige4.3-3B-Q8_0.gguf",
+          "fileGb": 4.43,
+          "minVramGb": 52.6,
+          "minUnifiedGb": 53.2,
+          "score": 26.9,
+          "estimate": false,
+          "lbKey": "nanb43-q8"
+        },
+        {
+          "quant": "Q4_K_M",
+          "file": "Nanbeige4.3-3B-Q4_K_M.gguf",
+          "fileGb": 2.79,
+          "minVramGb": 51.1,
+          "minUnifiedGb": 51.5,
+          "score": 25.2,
+          "estimate": false,
+          "lbKey": "nanb43-q4km"
+        }
+      ]
+    },
+    {
+      "id": "qwen3-5-9b-gguf-small-agent",
+      "name": "Qwen3.5 9B",
+      "categories": [
+        "agents"
+      ],
+      "hfRepo": "unsloth/Qwen3.5-9B-GGUF",
+      "license": "apache-2.0",
+      "commercial": true,
+      "apps": [
+        "LM Studio",
+        "Unsloth Studio"
+      ],
+      "note": {
+        "it": "Modello piccolo di Qwen per agenti leggeri e chiamate di strumenti.",
+        "en": "Small Qwen model for light agents and tool calls."
+      },
+      "scoreSource": {
+        "name": "BFCL-V4 dalla scheda ufficiale Qwen (modelli piccoli, scala propria)",
+        "url": "https://huggingface.co/Qwen/Qwen3.5-9B",
+        "date": "2026-12-28"
+      },
+      "variants": [
+        {
+          "quant": "Q4_K_M",
+          "file": "Qwen3.5-9B-Q4_K_M.gguf",
+          "fileGb": 5.68,
+          "minVramGb": 7.2,
+          "minUnifiedGb": 7.2,
+          "score": 66.1,
           "estimate": true,
           "lbKey": null
         },
         {
           "quant": "Q8_0",
-          "file": "prova-agent-Q8_0.gguf",
-          "fileGb": 15,
-          "minVramGb": 17,
-          "minUnifiedGb": 18,
-          "score": null,
+          "file": "Qwen3.5-9B-Q8_0.gguf",
+          "fileGb": 9.53,
+          "minVramGb": 11.0,
+          "minUnifiedGb": 11.0,
+          "score": 66.1,
           "estimate": true,
           "lbKey": null
         }
       ]
     },
     {
-      "id": "prova-chat",
-      "name": "Modello di prova chat",
+      "id": "qwen3-5-4b-gguf-small-agent",
+      "name": "Qwen3.5 4B",
       "categories": [
-        "chat",
-        "vision"
+        "agents"
       ],
-      "hfRepo": "example-org/prova-chat",
+      "hfRepo": "unsloth/Qwen3.5-4B-GGUF",
       "license": "apache-2.0",
       "commercial": true,
       "apps": [
-        "LM Studio"
+        "LM Studio",
+        "Unsloth Studio"
       ],
       "note": {
-        "it": "Modello di prova.",
-        "en": "Test model."
+        "it": "Modello piccolo di Qwen per agenti leggeri, anche su PC modesti.",
+        "en": "Small Qwen model for light agents, even on modest PCs."
       },
       "scoreSource": {
-        "name": "prova",
-        "url": "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard",
+        "name": "BFCL-V4 dalla scheda ufficiale Qwen (modelli piccoli, scala propria)",
+        "url": "https://huggingface.co/Qwen/Qwen3.5-4B",
         "date": "2026-12-28"
       },
       "variants": [
         {
           "quant": "Q4_K_M",
-          "file": "prova-chat-Q4_K_M.gguf",
-          "fileGb": 4.2,
-          "minVramGb": 6,
-          "minUnifiedGb": 6.5,
-          "score": null,
+          "file": "Qwen3.5-4B-Q4_K_M.gguf",
+          "fileGb": 2.74,
+          "minVramGb": 4.2,
+          "minUnifiedGb": 4.2,
+          "score": 50.3,
+          "estimate": true,
+          "lbKey": null
+        },
+        {
+          "quant": "Q8_0",
+          "file": "Qwen3.5-4B-Q8_0.gguf",
+          "fileGb": 4.48,
+          "minVramGb": 6.0,
+          "minUnifiedGb": 6.0,
+          "score": 50.3,
           "estimate": true,
           "lbKey": null
         }
       ]
     },
     {
-      "id": "prova-image",
-      "name": "Modello di prova immagini",
+      "id": "qwen3-5-2b-gguf-small-agent",
+      "name": "Qwen3.5 2B",
       "categories": [
-        "image"
+        "agents"
       ],
-      "hfRepo": "example-org/prova-image",
+      "hfRepo": "unsloth/Qwen3.5-2B-GGUF",
       "license": "apache-2.0",
       "commercial": true,
       "apps": [
-        "LM Studio"
+        "LM Studio",
+        "Unsloth Studio"
       ],
       "note": {
-        "it": "Modello di prova.",
-        "en": "Test model."
+        "it": "Il più piccolo modello di Qwen per agenti, per PC con poca memoria.",
+        "en": "The smallest Qwen model for agents, for low-memory PCs."
       },
       "scoreSource": {
-        "name": "prova",
-        "url": "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard",
+        "name": "BFCL-V4 dalla scheda ufficiale Qwen (modelli piccoli, scala propria)",
+        "url": "https://huggingface.co/Qwen/Qwen3.5-2B",
         "date": "2026-12-28"
       },
       "variants": [
         {
-          "quant": "fp8",
-          "file": "prova-image-fp8.safetensors",
-          "fileGb": 12,
-          "minVramGb": 14,
-          "minUnifiedGb": 15,
-          "score": null,
+          "quant": "Q4_K_M",
+          "file": "Qwen3.5-2B-Q4_K_M.gguf",
+          "fileGb": 1.28,
+          "minVramGb": 2.8,
+          "minUnifiedGb": 2.8,
+          "score": 43.6,
+          "estimate": true,
+          "lbKey": null
+        },
+        {
+          "quant": "Q8_0",
+          "file": "Qwen3.5-2B-Q8_0.gguf",
+          "fileGb": 2.01,
+          "minVramGb": 3.5,
+          "minUnifiedGb": 3.5,
+          "score": 43.6,
+          "estimate": true,
+          "lbKey": null
+        }
+      ]
+    },
+    {
+      "id": "gemma-4-31b-it-gguf-chat",
+      "name": "Gemma 4 31B",
+      "categories": [
+        "chat"
+      ],
+      "hfRepo": "unsloth/gemma-4-31B-it-GGUF",
+      "license": "apache-2.0",
+      "commercial": true,
+      "apps": [
+        "LM Studio",
+        "Unsloth Studio"
+      ],
+      "note": {
+        "it": "Assistente generale di Google, tra i migliori modelli aperti della Text Arena.",
+        "en": "General assistant from Google, among the best open models in the Text Arena."
+      },
+      "scoreSource": {
+        "name": "LMArena Text Arena, overall (Elo)",
+        "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+        "date": "2026-12-24"
+      },
+      "variants": [
+        {
+          "quant": "UD-Q2_K_XL",
+          "file": "gemma-4-31B-it-UD-Q2_K_XL.gguf",
+          "fileGb": 11.77,
+          "minVramGb": 13.3,
+          "minUnifiedGb": 13.3,
+          "score": 1443,
+          "estimate": true,
+          "lbKey": null
+        },
+        {
+          "quant": "UD-Q4_K_XL",
+          "file": "gemma-4-31B-it-UD-Q4_K_XL.gguf",
+          "fileGb": 18.82,
+          "minVramGb": 20.3,
+          "minUnifiedGb": 20.3,
+          "score": 1443,
+          "estimate": true,
+          "lbKey": null
+        },
+        {
+          "quant": "Q8_0",
+          "file": "gemma-4-31B-it-Q8_0.gguf",
+          "fileGb": 32.64,
+          "minVramGb": 34.1,
+          "minUnifiedGb": 34.1,
+          "score": 1443,
+          "estimate": true,
+          "lbKey": null
+        }
+      ]
+    },
+    {
+      "id": "qwen3-8-27b-gguf-chat",
+      "name": "Qwen3.8 27B",
+      "categories": [
+        "chat"
+      ],
+      "hfRepo": "unsloth/Qwen3.8-27B-GGUF",
+      "license": "apache-2.0",
+      "commercial": true,
+      "apps": [
+        "LM Studio",
+        "Unsloth Studio"
+      ],
+      "note": {
+        "it": "Assistente denso da 27B di Alibaba, ottimo per scrittura, traduzione e ragionamento.",
+        "en": "Dense 27B assistant from Alibaba, strong for writing, translation and reasoning."
+      },
+      "scoreSource": {
+        "name": "LMArena Text Arena, overall (Elo)",
+        "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+        "date": "2026-12-24"
+      },
+      "variants": [
+        {
+          "quant": "UD-Q2_K_XL",
+          "file": "Qwen3.8-27B-UD-Q2_K_XL.gguf",
+          "fileGb": 9.95,
+          "minVramGb": 11.4,
+          "minUnifiedGb": 11.4,
+          "score": 1438,
+          "estimate": true,
+          "lbKey": null
+        },
+        {
+          "quant": "UD-Q4_K_XL",
+          "file": "Qwen3.8-27B-UD-Q4_K_XL.gguf",
+          "fileGb": 17.66,
+          "minVramGb": 19.2,
+          "minUnifiedGb": 19.2,
+          "score": 1438,
+          "estimate": true,
+          "lbKey": null
+        },
+        {
+          "quant": "Q8_0",
+          "file": "Qwen3.8-27B-Q8_0.gguf",
+          "fileGb": 29.05,
+          "minVramGb": 30.6,
+          "minUnifiedGb": 30.6,
+          "score": 1438,
+          "estimate": true,
+          "lbKey": null
+        }
+      ]
+    },
+    {
+      "id": "gemma-4-26b-a4b-it-gguf-chat",
+      "name": "Gemma 4 26B A4B",
+      "categories": [
+        "chat"
+      ],
+      "hfRepo": "unsloth/gemma-4-26B-A4B-it-GGUF",
+      "license": "apache-2.0",
+      "commercial": true,
+      "apps": [
+        "LM Studio",
+        "Unsloth Studio"
+      ],
+      "note": {
+        "it": "Modello a esperti con 4B parametri attivi: risposte veloci con qualità vicina ai modelli densi.",
+        "en": "Mixture-of-experts model with 4B active parameters: fast answers with near dense-model quality."
+      },
+      "scoreSource": {
+        "name": "LMArena Text Arena, overall (Elo)",
+        "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+        "date": "2026-12-24"
+      },
+      "variants": [
+        {
+          "quant": "UD-Q2_K_XL",
+          "file": "gemma-4-26B-A4B-it-UD-Q2_K_XL.gguf",
+          "fileGb": 10.55,
+          "minVramGb": 12.1,
+          "minUnifiedGb": 12.1,
+          "score": 1435,
+          "estimate": true,
+          "lbKey": null
+        },
+        {
+          "quant": "UD-Q4_K_XL",
+          "file": "gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf",
+          "fileGb": 17.01,
+          "minVramGb": 18.5,
+          "minUnifiedGb": 18.5,
+          "score": 1435,
+          "estimate": true,
+          "lbKey": null
+        },
+        {
+          "quant": "Q8_0",
+          "file": "gemma-4-26B-A4B-it-Q8_0.gguf",
+          "fileGb": 26.86,
+          "minVramGb": 28.4,
+          "minUnifiedGb": 28.4,
+          "score": 1435,
+          "estimate": true,
+          "lbKey": null
+        }
+      ]
+    },
+    {
+      "id": "qwen3-5-122b-a10b-gguf-chat",
+      "name": "Qwen3.5 122B A10B",
+      "categories": [
+        "chat"
+      ],
+      "hfRepo": "unsloth/Qwen3.5-122B-A10B-GGUF",
+      "license": "apache-2.0",
+      "commercial": true,
+      "apps": [
+        "LM Studio",
+        "Unsloth Studio"
+      ],
+      "note": {
+        "it": "Grande modello MoE (10B attivi) per workstation con molta memoria.",
+        "en": "Large MoE model (10B active) for high-memory workstations."
+      },
+      "scoreSource": {
+        "name": "LMArena Text Arena, overall (Elo)",
+        "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+        "date": "2026-12-24"
+      },
+      "variants": [
+        {
+          "quant": "UD-IQ2_XXS",
+          "file": "Qwen3.5-122B-A10B-UD-IQ2_XXS.gguf",
+          "fileGb": 36.64,
+          "minVramGb": 38.1,
+          "minUnifiedGb": 38.1,
+          "score": 1418,
+          "estimate": true,
+          "lbKey": null
+        },
+        {
+          "quant": "UD-Q4_K_XL",
+          "file": "UD-Q4_K_XL/",
+          "fileGb": 77.03,
+          "minVramGb": 78.5,
+          "minUnifiedGb": 78.5,
+          "score": 1418,
+          "estimate": true,
+          "lbKey": null
+        },
+        {
+          "quant": "Q8_0",
+          "file": "Q8_0/",
+          "fileGb": 129.87,
+          "minVramGb": 131.4,
+          "minUnifiedGb": 131.4,
+          "score": 1418,
+          "estimate": true,
+          "lbKey": null
+        }
+      ]
+    },
+    {
+      "id": "gpt-oss-120b-gguf-chat",
+      "name": "gpt-oss 120B",
+      "categories": [
+        "chat"
+      ],
+      "hfRepo": "ggml-org/gpt-oss-120b-GGUF",
+      "license": "apache-2.0",
+      "commercial": true,
+      "apps": [
+        "LM Studio",
+        "Unsloth Studio"
+      ],
+      "note": {
+        "it": "Modello aperto da 120B di OpenAI distribuito in MXFP4, buono per ragionamento e uso generale.",
+        "en": "OpenAI 120B open model shipped in MXFP4, good for reasoning and general use."
+      },
+      "scoreSource": {
+        "name": "LMArena Text Arena, overall (Elo)",
+        "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+        "date": "2026-12-24"
+      },
+      "variants": [
+        {
+          "quant": "MXFP4",
+          "file": "gpt-oss-120b-MXFP4.gguf",
+          "fileGb": 63.39,
+          "minVramGb": 64.9,
+          "minUnifiedGb": 64.9,
+          "score": 1366,
+          "estimate": true,
+          "lbKey": null
+        }
+      ]
+    },
+    {
+      "id": "gpt-oss-20b-gguf-chat",
+      "name": "gpt-oss 20B",
+      "categories": [
+        "chat"
+      ],
+      "hfRepo": "unsloth/gpt-oss-20b-GGUF",
+      "license": "apache-2.0",
+      "commercial": true,
+      "apps": [
+        "LM Studio",
+        "Unsloth Studio"
+      ],
+      "note": {
+        "it": "Modello aperto da 20B di OpenAI, adatto a PC con circa 16 GB di memoria.",
+        "en": "OpenAI 20B open model, suited to PCs with about 16 GB of memory."
+      },
+      "scoreSource": {
+        "name": "LMArena Text Arena, overall (Elo)",
+        "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+        "date": "2026-12-24"
+      },
+      "variants": [
+        {
+          "quant": "UD-Q4_K_XL",
+          "file": "gpt-oss-20b-UD-Q4_K_XL.gguf",
+          "fileGb": 11.87,
+          "minVramGb": 13.4,
+          "minUnifiedGb": 13.4,
+          "score": 1288,
+          "estimate": true,
+          "lbKey": null
+        },
+        {
+          "quant": "UD-Q8_K_XL",
+          "file": "gpt-oss-20b-UD-Q8_K_XL.gguf",
+          "fileGb": 13.2,
+          "minVramGb": 14.7,
+          "minUnifiedGb": 14.7,
+          "score": 1288,
+          "estimate": true,
+          "lbKey": null
+        }
+      ]
+    },
+    {
+      "id": "inkling-2-mini-gguf-chat",
+      "name": "Inkling 2 Mini",
+      "categories": [
+        "chat"
+      ],
+      "hfRepo": "unsloth/Inkling-2-Mini-GGUF",
+      "license": "apache-2.0",
+      "commercial": true,
+      "apps": [
+        "LM Studio",
+        "Unsloth Studio"
+      ],
+      "note": {
+        "it": "Modello MoE compatto con contesto molto lungo, adatto a chat e testi lunghi.",
+        "en": "Compact MoE model with a very long context, suited to chat and long texts."
+      },
+      "scoreSource": {
+        "name": "LMArena Text Arena, overall (Elo)",
+        "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+        "date": "2026-12-24"
+      },
+      "variants": [
+        {
+          "quant": "UD-Q2_K_XL",
+          "file": "Inkling-2-Mini-UD-Q2_K_XL.gguf",
+          "fileGb": 9.14,
+          "minVramGb": 10.6,
+          "minUnifiedGb": 10.6,
+          "score": 1346,
+          "estimate": true,
+          "lbKey": null
+        },
+        {
+          "quant": "UD-Q4_K_XL",
+          "file": "Inkling-2-Mini-UD-Q4_K_XL.gguf",
+          "fileGb": 17.63,
+          "minVramGb": 19.1,
+          "minUnifiedGb": 19.1,
+          "score": 1346,
+          "estimate": true,
+          "lbKey": null
+        },
+        {
+          "quant": "UD-Q8_K_XL",
+          "file": "Inkling-2-Mini-UD-Q8_K_XL.gguf",
+          "fileGb": 22.87,
+          "minVramGb": 24.4,
+          "minUnifiedGb": 24.4,
+          "score": 1346,
+          "estimate": true,
+          "lbKey": null
+        }
+      ]
+    },
+    {
+      "id": "granite-4-2-8b-gguf-chat",
+      "name": "Granite 4.2 8B",
+      "categories": [
+        "chat"
+      ],
+      "hfRepo": "ibm-granite/granite-4.2-8b-GGUF",
+      "license": "apache-2.0",
+      "commercial": true,
+      "apps": [
+        "LM Studio",
+        "Unsloth Studio"
+      ],
+      "note": {
+        "it": "Assistente da 8B di IBM con licenza Apache 2.0, leggero.",
+        "en": "IBM 8B assistant under Apache 2.0, light."
+      },
+      "scoreSource": {
+        "name": "LMArena Text Arena, overall (Elo)",
+        "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+        "date": "2026-12-24"
+      },
+      "variants": [
+        {
+          "quant": "Q3_K_M",
+          "file": "granite-4.2-8b-Q3_K_M.gguf",
+          "fileGb": 4.35,
+          "minVramGb": 5.8,
+          "minUnifiedGb": 5.8,
+          "score": 1320,
+          "estimate": true,
+          "lbKey": null
+        },
+        {
+          "quant": "Q4_K_M",
+          "file": "granite-4.2-8b-Q4_K_M.gguf",
+          "fileGb": 5.35,
+          "minVramGb": 6.8,
+          "minUnifiedGb": 6.8,
+          "score": 1320,
+          "estimate": true,
+          "lbKey": null
+        },
+        {
+          "quant": "Q8_0",
+          "file": "granite-4.2-8b-Q8_0.gguf",
+          "fileGb": 9.35,
+          "minVramGb": 10.8,
+          "minUnifiedGb": 10.8,
+          "score": 1320,
+          "estimate": true,
+          "lbKey": null
+        }
+      ]
+    },
+    {
+      "id": "gemma-3-12b-it-gguf-chat",
+      "name": "Gemma 3 12B",
+      "categories": [
+        "chat"
+      ],
+      "hfRepo": "unsloth/gemma-3-12b-it-GGUF",
+      "license": "gemma",
+      "commercial": null,
+      "apps": [
+        "LM Studio",
+        "Unsloth Studio"
+      ],
+      "note": {
+        "it": "Assistente da 12B di Google, buon equilibrio tra qualità e memoria.",
+        "en": "Google 12B assistant, a good balance of quality and memory."
+      },
+      "scoreSource": {
+        "name": "LMArena Text Arena, overall (Elo)",
+        "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+        "date": "2026-12-24"
+      },
+      "variants": [
+        {
+          "quant": "UD-IQ2_M",
+          "file": "gemma-3-12b-it-UD-IQ2_M.gguf",
+          "fileGb": 4.37,
+          "minVramGb": 5.9,
+          "minUnifiedGb": 5.9,
+          "score": 1334,
+          "estimate": true,
+          "lbKey": null
+        },
+        {
+          "quant": "Q4_K_M",
+          "file": "gemma-3-12b-it-Q4_K_M.gguf",
+          "fileGb": 7.3,
+          "minVramGb": 8.8,
+          "minUnifiedGb": 8.8,
+          "score": 1334,
+          "estimate": true,
+          "lbKey": null
+        },
+        {
+          "quant": "Q8_0",
+          "file": "gemma-3-12b-it-Q8_0.gguf",
+          "fileGb": 12.51,
+          "minVramGb": 14.0,
+          "minUnifiedGb": 14.0,
+          "score": 1334,
+          "estimate": true,
+          "lbKey": null
+        }
+      ]
+    },
+    {
+      "id": "gemma-3n-e4b-it-gguf-chat",
+      "name": "Gemma 3n E4B",
+      "categories": [
+        "chat"
+      ],
+      "hfRepo": "unsloth/gemma-3n-E4B-it-GGUF",
+      "license": "gemma",
+      "commercial": null,
+      "apps": [
+        "LM Studio",
+        "Unsloth Studio"
+      ],
+      "note": {
+        "it": "Modello piccolo per PC con poca memoria, utile per chat e traduzioni rapide.",
+        "en": "Small model for low-memory PCs, useful for quick chat and translation."
+      },
+      "scoreSource": {
+        "name": "LMArena Text Arena, overall (Elo)",
+        "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+        "date": "2026-12-24"
+      },
+      "variants": [
+        {
+          "quant": "UD-IQ2_XXS",
+          "file": "gemma-3n-E4B-it-UD-IQ2_XXS.gguf",
+          "fileGb": 2.83,
+          "minVramGb": 4.3,
+          "minUnifiedGb": 4.3,
+          "score": 1306,
+          "estimate": true,
+          "lbKey": null
+        },
+        {
+          "quant": "Q4_K_M",
+          "file": "gemma-3n-E4B-it-Q4_K_M.gguf",
+          "fileGb": 4.54,
+          "minVramGb": 6.0,
+          "minUnifiedGb": 6.0,
+          "score": 1306,
+          "estimate": true,
+          "lbKey": null
+        },
+        {
+          "quant": "Q8_0",
+          "file": "gemma-3n-E4B-it-Q8_0.gguf",
+          "fileGb": 7.35,
+          "minVramGb": 8.8,
+          "minUnifiedGb": 8.8,
+          "score": 1306,
+          "estimate": true,
+          "lbKey": null
+        }
+      ]
+    },
+    {
+      "id": "granite-4-2-3b-gguf-chat",
+      "name": "Granite 4.2 3B",
+      "categories": [
+        "chat"
+      ],
+      "hfRepo": "ibm-granite/granite-4.2-3b-GGUF",
+      "license": "apache-2.0",
+      "commercial": true,
+      "apps": [
+        "LM Studio",
+        "Unsloth Studio"
+      ],
+      "note": {
+        "it": "Assistente da 3B di IBM con licenza Apache 2.0, molto leggero.",
+        "en": "IBM 3B assistant under Apache 2.0, very light."
+      },
+      "scoreSource": {
+        "name": "LMArena Text Arena, overall (Elo)",
+        "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+        "date": "2026-12-24"
+      },
+      "variants": [
+        {
+          "quant": "Q2_K",
+          "file": "granite-4.2-3b-Q2_K.gguf",
+          "fileGb": 1.46,
+          "minVramGb": 3.0,
+          "minUnifiedGb": 3.0,
+          "score": 1294,
+          "estimate": true,
+          "lbKey": null
+        },
+        {
+          "quant": "Q4_K_M",
+          "file": "granite-4.2-3b-Q4_K_M.gguf",
+          "fileGb": 2.24,
+          "minVramGb": 3.7,
+          "minUnifiedGb": 3.7,
+          "score": 1294,
+          "estimate": true,
+          "lbKey": null
+        },
+        {
+          "quant": "Q8_0",
+          "file": "granite-4.2-3b-Q8_0.gguf",
+          "fileGb": 3.89,
+          "minVramGb": 5.4,
+          "minUnifiedGb": 5.4,
+          "score": 1294,
+          "estimate": true,
+          "lbKey": null
+        }
+      ]
+    },
+    {
+      "id": "gemma-3-4b-it-gguf-chat",
+      "name": "Gemma 3 4B",
+      "categories": [
+        "chat"
+      ],
+      "hfRepo": "unsloth/gemma-3-4b-it-GGUF",
+      "license": "gemma",
+      "commercial": null,
+      "apps": [
+        "LM Studio",
+        "Unsloth Studio"
+      ],
+      "note": {
+        "it": "Assistente da 4B di Google per PC modesti.",
+        "en": "Google 4B assistant for modest PCs."
+      },
+      "scoreSource": {
+        "name": "LMArena Text Arena, overall (Elo)",
+        "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+        "date": "2026-12-24"
+      },
+      "variants": [
+        {
+          "quant": "UD-IQ2_M",
+          "file": "gemma-3-4b-it-UD-IQ2_M.gguf",
+          "fileGb": 1.57,
+          "minVramGb": 3.1,
+          "minUnifiedGb": 3.1,
+          "score": 1291,
+          "estimate": true,
+          "lbKey": null
+        },
+        {
+          "quant": "Q4_K_M",
+          "file": "gemma-3-4b-it-Q4_K_M.gguf",
+          "fileGb": 2.49,
+          "minVramGb": 4.0,
+          "minUnifiedGb": 4.0,
+          "score": 1291,
+          "estimate": true,
+          "lbKey": null
+        },
+        {
+          "quant": "Q8_0",
+          "file": "gemma-3-4b-it-Q8_0.gguf",
+          "fileGb": 4.13,
+          "minVramGb": 5.6,
+          "minUnifiedGb": 5.6,
+          "score": 1291,
+          "estimate": true,
+          "lbKey": null
+        }
+      ]
+    },
+    {
+      "id": "gemma-4-31b-it-gguf-vision",
+      "name": "Gemma 4 31B",
+      "categories": [
+        "vision"
+      ],
+      "hfRepo": "unsloth/gemma-4-31B-it-GGUF",
+      "license": "apache-2.0",
+      "commercial": true,
+      "apps": [
+        "LM Studio",
+        "Unsloth Studio"
+      ],
+      "note": {
+        "it": "Il modello aperto meglio piazzato della Vision Arena: capisce immagini e documenti.",
+        "en": "The best-placed open model in the Vision Arena: understands images and documents."
+      },
+      "scoreSource": {
+        "name": "LMArena Vision Arena, overall (Elo)",
+        "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+        "date": "2026-12-23"
+      },
+      "variants": [
+        {
+          "quant": "UD-Q2_K_XL",
+          "file": "gemma-4-31B-it-UD-Q2_K_XL.gguf",
+          "fileGb": 11.77,
+          "minVramGb": 14.5,
+          "minUnifiedGb": 14.5,
+          "score": 1279,
+          "estimate": true,
+          "lbKey": null,
+          "extraFiles": [
+            {
+              "file": "mmproj-F16.gguf",
+              "gb": 1.2
+            }
+          ]
+        },
+        {
+          "quant": "UD-Q4_K_XL",
+          "file": "gemma-4-31B-it-UD-Q4_K_XL.gguf",
+          "fileGb": 18.82,
+          "minVramGb": 21.5,
+          "minUnifiedGb": 21.5,
+          "score": 1279,
+          "estimate": true,
+          "lbKey": null,
+          "extraFiles": [
+            {
+              "file": "mmproj-F16.gguf",
+              "gb": 1.2
+            }
+          ]
+        },
+        {
+          "quant": "Q8_0",
+          "file": "gemma-4-31B-it-Q8_0.gguf",
+          "fileGb": 32.64,
+          "minVramGb": 35.3,
+          "minUnifiedGb": 35.3,
+          "score": 1279,
+          "estimate": true,
+          "lbKey": null,
+          "extraFiles": [
+            {
+              "file": "mmproj-F16.gguf",
+              "gb": 1.2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qwen3-8-27b-gguf-vision",
+      "name": "Qwen3.8 27B",
+      "categories": [
+        "vision"
+      ],
+      "hfRepo": "unsloth/Qwen3.8-27B-GGUF",
+      "license": "apache-2.0",
+      "commercial": true,
+      "apps": [
+        "LM Studio",
+        "Unsloth Studio"
+      ],
+      "note": {
+        "it": "Modello da 27B che legge immagini, screenshot e documenti con ottimi risultati.",
+        "en": "27B model that reads images, screenshots and documents with strong results."
+      },
+      "scoreSource": {
+        "name": "LMArena Vision Arena, overall (Elo)",
+        "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+        "date": "2026-12-23"
+      },
+      "variants": [
+        {
+          "quant": "UD-Q2_K_XL",
+          "file": "Qwen3.8-27B-UD-Q2_K_XL.gguf",
+          "fileGb": 9.95,
+          "minVramGb": 12.4,
+          "minUnifiedGb": 12.4,
+          "score": 1276,
+          "estimate": true,
+          "lbKey": null,
+          "extraFiles": [
+            {
+              "file": "mmproj-F16.gguf",
+              "gb": 0.93
+            }
+          ]
+        },
+        {
+          "quant": "UD-Q4_K_XL",
+          "file": "Qwen3.8-27B-UD-Q4_K_XL.gguf",
+          "fileGb": 17.66,
+          "minVramGb": 20.1,
+          "minUnifiedGb": 20.1,
+          "score": 1276,
+          "estimate": true,
+          "lbKey": null,
+          "extraFiles": [
+            {
+              "file": "mmproj-F16.gguf",
+              "gb": 0.93
+            }
+          ]
+        },
+        {
+          "quant": "Q8_0",
+          "file": "Qwen3.8-27B-Q8_0.gguf",
+          "fileGb": 29.05,
+          "minVramGb": 31.5,
+          "minUnifiedGb": 31.5,
+          "score": 1276,
+          "estimate": true,
+          "lbKey": null,
+          "extraFiles": [
+            {
+              "file": "mmproj-F16.gguf",
+              "gb": 0.93
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gemma-4-26b-a4b-it-gguf-vision",
+      "name": "Gemma 4 26B A4B",
+      "categories": [
+        "vision"
+      ],
+      "hfRepo": "unsloth/gemma-4-26B-A4B-it-GGUF",
+      "license": "apache-2.0",
+      "commercial": true,
+      "apps": [
+        "LM Studio",
+        "Unsloth Studio"
+      ],
+      "note": {
+        "it": "Visione veloce grazie ai soli 4B parametri attivi.",
+        "en": "Fast vision thanks to only 4B active parameters."
+      },
+      "scoreSource": {
+        "name": "LMArena Vision Arena, overall (Elo)",
+        "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+        "date": "2026-12-23"
+      },
+      "variants": [
+        {
+          "quant": "UD-Q2_K_XL",
+          "file": "gemma-4-26B-A4B-it-UD-Q2_K_XL.gguf",
+          "fileGb": 10.55,
+          "minVramGb": 13.2,
+          "minUnifiedGb": 13.2,
+          "score": 1259,
+          "estimate": true,
+          "lbKey": null,
+          "extraFiles": [
+            {
+              "file": "mmproj-F16.gguf",
+              "gb": 1.19
+            }
+          ]
+        },
+        {
+          "quant": "UD-Q4_K_XL",
+          "file": "gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf",
+          "fileGb": 17.01,
+          "minVramGb": 19.7,
+          "minUnifiedGb": 19.7,
+          "score": 1259,
+          "estimate": true,
+          "lbKey": null,
+          "extraFiles": [
+            {
+              "file": "mmproj-F16.gguf",
+              "gb": 1.19
+            }
+          ]
+        },
+        {
+          "quant": "Q8_0",
+          "file": "gemma-4-26B-A4B-it-Q8_0.gguf",
+          "fileGb": 26.86,
+          "minVramGb": 29.6,
+          "minUnifiedGb": 29.6,
+          "score": 1259,
+          "estimate": true,
+          "lbKey": null,
+          "extraFiles": [
+            {
+              "file": "mmproj-F16.gguf",
+              "gb": 1.19
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qwen3-5-122b-a10b-gguf-vision",
+      "name": "Qwen3.5 122B A10B",
+      "categories": [
+        "vision"
+      ],
+      "hfRepo": "unsloth/Qwen3.5-122B-A10B-GGUF",
+      "license": "apache-2.0",
+      "commercial": true,
+      "apps": [
+        "LM Studio",
+        "Unsloth Studio"
+      ],
+      "note": {
+        "it": "Modello grande per workstation: analisi di immagini e documenti complessi.",
+        "en": "Large workstation model for analysing complex images and documents."
+      },
+      "scoreSource": {
+        "name": "LMArena Vision Arena, overall (Elo)",
+        "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+        "date": "2026-12-23"
+      },
+      "variants": [
+        {
+          "quant": "UD-IQ2_XXS",
+          "file": "Qwen3.5-122B-A10B-UD-IQ2_XXS.gguf",
+          "fileGb": 36.64,
+          "minVramGb": 39.0,
+          "minUnifiedGb": 39.0,
+          "score": 1244,
+          "estimate": true,
+          "lbKey": null,
+          "extraFiles": [
+            {
+              "file": "mmproj-F16.gguf",
+              "gb": 0.91
+            }
+          ]
+        },
+        {
+          "quant": "UD-Q4_K_XL",
+          "file": "UD-Q4_K_XL/",
+          "fileGb": 77.03,
+          "minVramGb": 79.4,
+          "minUnifiedGb": 79.4,
+          "score": 1244,
+          "estimate": true,
+          "lbKey": null,
+          "extraFiles": [
+            {
+              "file": "mmproj-F16.gguf",
+              "gb": 0.91
+            }
+          ]
+        },
+        {
+          "quant": "Q8_0",
+          "file": "Q8_0/",
+          "fileGb": 129.87,
+          "minVramGb": 132.3,
+          "minUnifiedGb": 132.3,
+          "score": 1244,
+          "estimate": true,
+          "lbKey": null,
+          "extraFiles": [
+            {
+              "file": "mmproj-F16.gguf",
+              "gb": 0.91
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qwen3-5-27b-gguf-vision",
+      "name": "Qwen3.5 27B",
+      "categories": [
+        "vision"
+      ],
+      "hfRepo": "unsloth/Qwen3.5-27B-GGUF",
+      "license": "apache-2.0",
+      "commercial": true,
+      "apps": [
+        "LM Studio",
+        "Unsloth Studio"
+      ],
+      "note": {
+        "it": "Modello da 27B della generazione precedente, ancora ottimo per visione e OCR.",
+        "en": "27B model from the previous generation, still strong for vision and OCR."
+      },
+      "scoreSource": {
+        "name": "LMArena Vision Arena, overall (Elo)",
+        "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+        "date": "2026-12-23"
+      },
+      "variants": [
+        {
+          "quant": "UD-IQ2_M",
+          "file": "Qwen3.5-27B-UD-IQ2_M.gguf",
+          "fileGb": 10.19,
+          "minVramGb": 12.6,
+          "minUnifiedGb": 12.6,
+          "score": 1239,
+          "estimate": true,
+          "lbKey": null,
+          "extraFiles": [
+            {
+              "file": "mmproj-F16.gguf",
+              "gb": 0.93
+            }
+          ]
+        },
+        {
+          "quant": "Q4_K_M",
+          "file": "Qwen3.5-27B-Q4_K_M.gguf",
+          "fileGb": 16.74,
+          "minVramGb": 19.2,
+          "minUnifiedGb": 19.2,
+          "score": 1239,
+          "estimate": true,
+          "lbKey": null,
+          "extraFiles": [
+            {
+              "file": "mmproj-F16.gguf",
+              "gb": 0.93
+            }
+          ]
+        },
+        {
+          "quant": "Q8_0",
+          "file": "Qwen3.5-27B-Q8_0.gguf",
+          "fileGb": 28.6,
+          "minVramGb": 31.0,
+          "minUnifiedGb": 31.0,
+          "score": 1239,
+          "estimate": true,
+          "lbKey": null,
+          "extraFiles": [
+            {
+              "file": "mmproj-F16.gguf",
+              "gb": 0.93
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inkling-2-mini-gguf-vision",
+      "name": "Inkling 2 Mini",
+      "categories": [
+        "vision"
+      ],
+      "hfRepo": "unsloth/Inkling-2-Mini-GGUF",
+      "license": "apache-2.0",
+      "commercial": true,
+      "apps": [
+        "LM Studio",
+        "Unsloth Studio"
+      ],
+      "note": {
+        "it": "Modello compatto con ingresso immagini, adatto a PC con 16-24 GB.",
+        "en": "Compact model with image input, suited to PCs with 16-24 GB."
+      },
+      "scoreSource": {
+        "name": "LMArena Vision Arena, overall (Elo)",
+        "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+        "date": "2026-12-23"
+      },
+      "variants": [
+        {
+          "quant": "UD-Q2_K_XL",
+          "file": "Inkling-2-Mini-UD-Q2_K_XL.gguf",
+          "fileGb": 9.14,
+          "minVramGb": 11.3,
+          "minUnifiedGb": 11.3,
+          "score": 1181,
+          "estimate": true,
+          "lbKey": null,
+          "extraFiles": [
+            {
+              "file": "mmproj-F16.gguf",
+              "gb": 0.64
+            }
+          ]
+        },
+        {
+          "quant": "UD-Q4_K_XL",
+          "file": "Inkling-2-Mini-UD-Q4_K_XL.gguf",
+          "fileGb": 17.63,
+          "minVramGb": 19.8,
+          "minUnifiedGb": 19.8,
+          "score": 1181,
+          "estimate": true,
+          "lbKey": null,
+          "extraFiles": [
+            {
+              "file": "mmproj-F16.gguf",
+              "gb": 0.64
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gemma-3-27b-it-gguf-vision",
+      "name": "Gemma 3 27B",
+      "categories": [
+        "vision"
+      ],
+      "hfRepo": "unsloth/gemma-3-27b-it-GGUF",
+      "license": "gemma",
+      "commercial": null,
+      "apps": [
+        "LM Studio",
+        "Unsloth Studio"
+      ],
+      "note": {
+        "it": "Modello di visione da 27B di Google della generazione precedente.",
+        "en": "Google 27B vision model from the previous generation."
+      },
+      "scoreSource": {
+        "name": "LMArena Vision Arena, overall (Elo)",
+        "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+        "date": "2026-12-23"
+      },
+      "variants": [
+        {
+          "quant": "UD-IQ2_M",
+          "file": "gemma-3-27b-it-UD-IQ2_M.gguf",
+          "fileGb": 9.62,
+          "minVramGb": 12.0,
+          "minUnifiedGb": 12.0,
+          "score": 1164,
+          "estimate": true,
+          "lbKey": null,
+          "extraFiles": [
+            {
+              "file": "mmproj-F16.gguf",
+              "gb": 0.86
+            }
+          ]
+        },
+        {
+          "quant": "Q4_K_M",
+          "file": "gemma-3-27b-it-Q4_K_M.gguf",
+          "fileGb": 16.55,
+          "minVramGb": 18.9,
+          "minUnifiedGb": 18.9,
+          "score": 1164,
+          "estimate": true,
+          "lbKey": null,
+          "extraFiles": [
+            {
+              "file": "mmproj-F16.gguf",
+              "gb": 0.86
+            }
+          ]
+        },
+        {
+          "quant": "Q8_0",
+          "file": "gemma-3-27b-it-Q8_0.gguf",
+          "fileGb": 28.71,
+          "minVramGb": 31.1,
+          "minUnifiedGb": 31.1,
+          "score": 1164,
+          "estimate": true,
+          "lbKey": null,
+          "extraFiles": [
+            {
+              "file": "mmproj-F16.gguf",
+              "gb": 0.86
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qwen2-vl-7b-instruct-gguf-vision",
+      "name": "Qwen2-VL 7B Instruct",
+      "categories": [
+        "vision"
+      ],
+      "hfRepo": "bartowski/Qwen2-VL-7B-Instruct-GGUF",
+      "license": "apache-2.0",
+      "commercial": true,
+      "apps": [
+        "LM Studio",
+        "Unsloth Studio"
+      ],
+      "note": {
+        "it": "Modello di visione da 7B, tra i più leggeri della lista.",
+        "en": "7B vision model, among the lightest in the list."
+      },
+      "scoreSource": {
+        "name": "LMArena Vision Arena, overall (Elo)",
+        "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+        "date": "2026-12-23"
+      },
+      "variants": [
+        {
+          "quant": "Q2_K",
+          "file": "Qwen2-VL-7B-Instruct-Q2_K.gguf",
+          "fileGb": 3.02,
+          "minVramGb": 5.9,
+          "minUnifiedGb": 5.9,
+          "score": 990,
+          "estimate": true,
+          "lbKey": null,
+          "extraFiles": [
+            {
+              "file": "mmproj-Qwen2-VL-7B-Instruct-f16.gguf",
+              "gb": 1.35
+            }
+          ]
+        },
+        {
+          "quant": "Q4_K_M",
+          "file": "Qwen2-VL-7B-Instruct-Q4_K_M.gguf",
+          "fileGb": 4.68,
+          "minVramGb": 7.5,
+          "minUnifiedGb": 7.5,
+          "score": 990,
+          "estimate": true,
+          "lbKey": null,
+          "extraFiles": [
+            {
+              "file": "mmproj-Qwen2-VL-7B-Instruct-f16.gguf",
+              "gb": 1.35
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phi-3-5-vision-instruct-gguf-vision",
+      "name": "Phi-3.5 Vision",
+      "categories": [
+        "vision"
+      ],
+      "hfRepo": "abetlen/Phi-3.5-vision-instruct-gguf",
+      "license": "mit",
+      "commercial": true,
+      "apps": [
+        "LM Studio",
+        "Unsloth Studio"
+      ],
+      "note": {
+        "it": "Piccolo modello di visione da 3.8B con licenza MIT.",
+        "en": "Small 3.8B vision model under the MIT license."
+      },
+      "scoreSource": {
+        "name": "LMArena Vision Arena, overall (Elo)",
+        "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+        "date": "2026-12-23"
+      },
+      "variants": [
+        {
+          "quant": "Q8_0",
+          "file": "Phi-3.5-3.8B-vision-instruct-Q8_0.gguf",
+          "fileGb": 4.06,
+          "minVramGb": 6.2,
+          "minUnifiedGb": 6.2,
+          "score": 851,
+          "estimate": true,
+          "lbKey": null,
+          "extraFiles": [
+            {
+              "file": "Phi-3.5-3.8B-vision-instruct-mmproj-F16.gguf",
+              "gb": 0.65
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flux-2-klein-4b",
+      "name": "FLUX.2 klein 4B",
+      "categories": [
+        "image"
+      ],
+      "hfRepo": "unsloth/FLUX.2-klein-4B-GGUF",
+      "license": "apache-2.0",
+      "commercial": true,
+      "apps": [
+        "ComfyUI"
+      ],
+      "note": {
+        "it": "Generatore di immagini veloce e leggero (4B, licenza Apache 2.0), adatto a GPU piccole. Servono anche il text encoder e il VAE indicati nella scheda.",
+        "en": "Fast and light image generator (4B, Apache 2.0), suited to small GPUs. Also needs the text encoder and VAE listed on the model card."
+      },
+      "scoreSource": {
+        "name": "Artificial Analysis Image Arena, text to image (Elo)",
+        "url": "https://artificialanalysis.ai/image/leaderboard/text-to-image",
+        "date": "2026-12-28"
+      },
+      "variants": [
+        {
+          "quant": "Q4_K_M",
+          "file": "flux-2-klein-4b-Q4_K_M.gguf",
+          "fileGb": 2.6,
+          "minVramGb": 4.1,
+          "minUnifiedGb": 4.1,
+          "score": 835,
+          "estimate": true,
+          "lbKey": null
+        },
+        {
+          "quant": "Q8_0",
+          "file": "flux-2-klein-4b-Q8_0.gguf",
+          "fileGb": 4.3,
+          "minVramGb": 6.2,
+          "minUnifiedGb": 6.2,
+          "score": 835,
+          "estimate": true,
+          "lbKey": null
+        }
+      ]
+    },
+    {
+      "id": "flux-2-klein-9b",
+      "name": "FLUX.2 klein 9B",
+      "categories": [
+        "image"
+      ],
+      "hfRepo": "unsloth/FLUX.2-klein-9B-GGUF",
+      "license": "flux-non-commercial-license",
+      "commercial": false,
+      "apps": [
+        "ComfyUI"
+      ],
+      "note": {
+        "it": "Versione da 9B di FLUX.2 klein, qualità più alta; licenza non commerciale. Servono anche il text encoder e il VAE indicati nella scheda.",
+        "en": "9B version of FLUX.2 klein, higher quality; non-commercial license. Also needs the text encoder and VAE listed on the model card."
+      },
+      "scoreSource": {
+        "name": "Artificial Analysis Image Arena, text to image (Elo)",
+        "url": "https://artificialanalysis.ai/image/leaderboard/text-to-image",
+        "date": "2026-12-28"
+      },
+      "variants": [
+        {
+          "quant": "Q4_K_M",
+          "file": "flux-2-klein-9b-Q4_K_M.gguf",
+          "fileGb": 5.67,
+          "minVramGb": 7.8,
+          "minUnifiedGb": 7.8,
+          "score": 929,
+          "estimate": true,
+          "lbKey": null
+        },
+        {
+          "quant": "Q8_0",
+          "file": "flux-2-klein-9b-Q8_0.gguf",
+          "fileGb": 10.25,
+          "minVramGb": 13.3,
+          "minUnifiedGb": 13.3,
+          "score": 929,
+          "estimate": true,
+          "lbKey": null
+        }
+      ]
+    },
+    {
+      "id": "flux-3-image-klein",
+      "name": "FLUX 3 Image Klein",
+      "categories": [
+        "image"
+      ],
+      "hfRepo": "unsloth/flux-3-image-klein-GGUF",
+      "license": "flux-kommunity-license",
+      "commercial": null,
+      "apps": [
+        "Draw Things"
+      ],
+      "note": {
+        "it": "Generazione compatta più recente di FLUX (Black Forest Labs): buona qualità con pochi GB. Servono anche il text encoder e il VAE indicati nella scheda.",
+        "en": "Latest compact FLUX generation from Black Forest Labs: good quality in a few GB. Also needs the text encoder and VAE listed on the model card."
+      },
+      "scoreSource": {
+        "name": "Artificial Analysis Image Arena, text to image (Elo)",
+        "url": "https://artificialanalysis.ai/image/leaderboard/text-to-image",
+        "date": "2026-12-28"
+      },
+      "variants": [
+        {
+          "quant": "Q3_K_M",
+          "file": "flux-3-image-klein-Q3_K_M.gguf",
+          "fileGb": 3.01,
+          "minVramGb": 4.6,
+          "minUnifiedGb": 4.6,
+          "score": 1037,
+          "estimate": true,
+          "lbKey": null
+        },
+        {
+          "quant": "Q4_K_M",
+          "file": "flux-3-image-klein-Q4_K_M.gguf",
+          "fileGb": 3.67,
+          "minVramGb": 5.4,
+          "minUnifiedGb": 5.4,
+          "score": 1037,
+          "estimate": true,
+          "lbKey": null
+        },
+        {
+          "quant": "Q8_0",
+          "file": "flux-3-image-klein-Q8_0.gguf",
+          "fileGb": 6.09,
+          "minVramGb": 8.3,
+          "minUnifiedGb": 8.3,
+          "score": 1037,
+          "estimate": true,
+          "lbKey": null
+        }
+      ]
+    },
+    {
+      "id": "qwen-image-2-1",
+      "name": "Qwen-Image 2.1",
+      "categories": [
+        "image"
+      ],
+      "hfRepo": "unsloth/Qwen-Image-2.1-GGUF",
+      "license": "qwen-research",
+      "commercial": null,
+      "apps": [
+        "Draw Things"
+      ],
+      "note": {
+        "it": "Generatore di immagini di Alibaba (Qwen) con licenza di ricerca. Servono anche il text encoder e il VAE indicati nella scheda.",
+        "en": "Image generator from Alibaba (Qwen) under a research license. Also needs the text encoder and VAE listed on the model card."
+      },
+      "scoreSource": {
+        "name": "Artificial Analysis Image Arena, text to image (Elo)",
+        "url": "https://artificialanalysis.ai/image/leaderboard/text-to-image",
+        "date": "2026-12-28"
+      },
+      "variants": [
+        {
+          "quant": "Q2_K",
+          "file": "qwen-image-2.1-Q2_K.gguf",
+          "fileGb": 2.47,
+          "minVramGb": 4.0,
+          "minUnifiedGb": 4.0,
+          "score": 1046,
+          "estimate": true,
+          "lbKey": null
+        },
+        {
+          "quant": "Q4_K_M",
+          "file": "qwen-image-2.1-Q4_K_M.gguf",
+          "fileGb": 4.2,
+          "minVramGb": 6.0,
+          "minUnifiedGb": 6.0,
+          "score": 1046,
+          "estimate": true,
+          "lbKey": null
+        },
+        {
+          "quant": "Q8_0",
+          "file": "qwen-image-2.1-Q8_0.gguf",
+          "fileGb": 7.64,
+          "minVramGb": 10.2,
+          "minUnifiedGb": 10.2,
+          "score": 1046,
+          "estimate": true,
+          "lbKey": null
+        }
+      ]
+    },
+    {
+      "id": "minimax-h3-image",
+      "name": "MiniMax H3 Image",
+      "categories": [
+        "image"
+      ],
+      "hfRepo": "unsloth/MiniMax-H3-Image-GGUF",
+      "license": "minimax-h3-image-community-license-agreement",
+      "commercial": null,
+      "apps": [
+        "Unsloth Studio",
+        "Draw Things"
+      ],
+      "note": {
+        "it": "Il generatore aperto più alto in classifica tra quelli del catalogo; serve una scheda da 10-24 GB. Servono anche il text encoder e il VAE indicati nella scheda.",
+        "en": "The highest-ranked open generator in the catalogue; needs a 10-24 GB card. Also needs the text encoder and VAE listed on the model card."
+      },
+      "scoreSource": {
+        "name": "Artificial Analysis Image Arena, text to image (Elo)",
+        "url": "https://artificialanalysis.ai/image/leaderboard/text-to-image",
+        "date": "2026-12-28"
+      },
+      "variants": [
+        {
+          "quant": "Q2_K",
+          "file": "minimax_h3_image_pruned-Q2_K.gguf",
+          "fileGb": 7.75,
+          "minVramGb": 9.4,
+          "minUnifiedGb": 9.4,
+          "score": 1064,
+          "estimate": false,
+          "lbKey": null
+        },
+        {
+          "quant": "UD-Q4_K_XL",
+          "file": "minimax_h3_image_pruned-UD-Q4_K_XL.gguf",
+          "fileGb": 13.61,
+          "minVramGb": 14.8,
+          "minUnifiedGb": 14.8,
+          "score": 1064,
+          "estimate": false,
+          "lbKey": null
+        },
+        {
+          "quant": "Q8_0",
+          "file": "minimax_h3_image_pruned-Q8_0.gguf",
+          "fileGb": 22.03,
+          "minVramGb": 23.0,
+          "minUnifiedGb": 23.0,
+          "score": 1064,
+          "estimate": false,
+          "lbKey": null
+        }
+      ]
+    },
+    {
+      "id": "ltx-2-5",
+      "name": "LTX-2.5 (22B)",
+      "categories": [
+        "video"
+      ],
+      "hfRepo": "unsloth/LTX-2.5-GGUF",
+      "license": "ltx-2.x-community-license-agreement",
+      "commercial": null,
+      "apps": [
+        "ComfyUI",
+        "Unsloth Studio"
+      ],
+      "note": {
+        "it": "Modello video di Lightricks con audio; la versione Q2 entra in circa 12 GB. Servono anche il text encoder e il VAE indicati nella scheda.",
+        "en": "Lightricks video model with audio; the Q2 build fits in about 12 GB. Also needs the text encoder and VAE listed on the model card."
+      },
+      "scoreSource": {
+        "name": "Artificial Analysis Video Arena, text to video (Elo)",
+        "url": "https://artificialanalysis.ai/video/leaderboard/text-to-video",
+        "date": "2026-12-28"
+      },
+      "variants": [
+        {
+          "quant": "UD-Q2_K_XL",
+          "file": "ltx-2.5-22b-dev-UD-Q2_K_XL.gguf",
+          "fileGb": 9.5,
+          "minVramGb": 12.4,
+          "minUnifiedGb": 12.4,
+          "score": 931,
+          "estimate": true,
+          "lbKey": null
+        },
+        {
+          "quant": "UD-Q4_K_XL",
+          "file": "ltx-2.5-22b-dev-UD-Q4_K_XL.gguf",
+          "fileGb": 14.0,
+          "minVramGb": 17.8,
+          "minUnifiedGb": 17.8,
+          "score": 931,
+          "estimate": true,
+          "lbKey": null
+        },
+        {
+          "quant": "BF16",
+          "file": "ltx-2.5-22b-dev-BF16.gguf",
+          "fileGb": 42.03,
+          "minVramGb": 51.4,
+          "minUnifiedGb": 51.4,
+          "score": 931,
+          "estimate": true,
+          "lbKey": null
+        }
+      ]
+    },
+    {
+      "id": "ltx-2-3",
+      "name": "LTX-2.3 (22B)",
+      "categories": [
+        "video"
+      ],
+      "hfRepo": "unsloth/LTX-2.3-GGUF",
+      "license": "ltx-2-community-license-agreement",
+      "commercial": null,
+      "apps": [
+        "ComfyUI"
+      ],
+      "note": {
+        "it": "Generazione precedente di LTX, ancora valida su schede da 12-16 GB. Servono anche il text encoder e il VAE indicati nella scheda.",
+        "en": "Previous LTX generation, still good on 12-16 GB cards. Also needs the text encoder and VAE listed on the model card."
+      },
+      "scoreSource": {
+        "name": "Artificial Analysis Video Arena, text to video (Elo)",
+        "url": "https://artificialanalysis.ai/video/leaderboard/text-to-video",
+        "date": "2026-12-28"
+      },
+      "variants": [
+        {
+          "quant": "Q2_K",
+          "file": "ltx-2.3-22b-dev-Q2_K.gguf",
+          "fileGb": 8.28,
+          "minVramGb": 10.9,
+          "minUnifiedGb": 10.9,
+          "score": 878,
+          "estimate": true,
+          "lbKey": null
+        },
+        {
+          "quant": "Q4_K_M",
+          "file": "ltx-2.3-22b-dev-Q4_K_M.gguf",
+          "fileGb": 14.33,
+          "minVramGb": 18.2,
+          "minUnifiedGb": 18.2,
+          "score": 878,
+          "estimate": true,
+          "lbKey": null
+        }
+      ]
+    },
+    {
+      "id": "cohere-transcribe-2-0",
+      "name": "Cohere Transcribe 2.0",
+      "categories": [
+        "stt"
+      ],
+      "hfRepo": "CohereLabs/cohere-transcribe-2.0",
+      "license": "apache-2.0",
+      "commercial": true,
+      "apps": [
+        "Transformers",
+        "vLLM"
+      ],
+      "note": {
+        "it": "Il riconoscimento vocale aperto con l'errore più basso nella Open ASR Leaderboard.",
+        "en": "The open speech recognizer with the lowest error on the Open ASR Leaderboard."
+      },
+      "scoreSource": {
+        "name": "Open ASR Leaderboard, 100 − WER medio inglese",
+        "url": "https://huggingface.co/spaces/hf-audio/open_asr_leaderboard",
+        "date": "2026-12-23"
+      },
+      "variants": [
+        {
+          "quant": "safetensors",
+          "file": "model.safetensors",
+          "fileGb": 4.29,
+          "minVramGb": 6.1,
+          "minUnifiedGb": 6.1,
+          "score": 95.03,
+          "estimate": true,
+          "lbKey": null
+        }
+      ]
+    },
+    {
+      "id": "cohere-transcribe-2-0-nano",
+      "name": "Cohere Transcribe 2.0 Nano",
+      "categories": [
+        "stt"
+      ],
+      "hfRepo": "CohereLabs/cohere-transcribe-2.0-nano",
+      "license": "apache-2.0",
+      "commercial": true,
+      "apps": [
+        "Transformers",
+        "vLLM"
+      ],
+      "note": {
+        "it": "Versione nano, sotto 1 GB, quasi alla pari della versione grande.",
+        "en": "Nano version, under 1 GB, close to the large one."
+      },
+      "scoreSource": {
+        "name": "Open ASR Leaderboard, 100 − WER medio inglese",
+        "url": "https://huggingface.co/spaces/hf-audio/open_asr_leaderboard",
+        "date": "2026-12-23"
+      },
+      "variants": [
+        {
+          "quant": "safetensors",
+          "file": "model.safetensors",
+          "fileGb": 0.91,
+          "minVramGb": 2.1,
+          "minUnifiedGb": 2.1,
+          "score": 94.23,
+          "estimate": true,
+          "lbKey": null
+        }
+      ]
+    },
+    {
+      "id": "qwen3-asr-1-7b-hf",
+      "name": "Qwen3-ASR 1.7B",
+      "categories": [
+        "stt"
+      ],
+      "hfRepo": "Qwen/Qwen3-ASR-1.7B-hf",
+      "license": "apache-2.0",
+      "commercial": true,
+      "apps": [
+        "Transformers"
+      ],
+      "note": {
+        "it": "Riconoscimento vocale multilingue di Alibaba da 1.7B parametri.",
+        "en": "Alibaba multilingual speech recognizer with 1.7B parameters."
+      },
+      "scoreSource": {
+        "name": "Open ASR Leaderboard, 100 − WER medio inglese",
+        "url": "https://huggingface.co/spaces/hf-audio/open_asr_leaderboard",
+        "date": "2026-12-23"
+      },
+      "variants": [
+        {
+          "quant": "safetensors",
+          "file": "model.safetensors",
+          "fileGb": 4.08,
+          "minVramGb": 5.9,
+          "minUnifiedGb": 5.9,
+          "score": 93.85,
+          "estimate": true,
+          "lbKey": null
+        }
+      ]
+    },
+    {
+      "id": "parakeet-tdt-0-6b-v3",
+      "name": "NVIDIA Parakeet TDT 0.6B v3",
+      "categories": [
+        "stt"
+      ],
+      "hfRepo": "nvidia/parakeet-tdt-0.6b-v3",
+      "license": "cc-by-4.0",
+      "commercial": true,
+      "apps": [
+        "NVIDIA NeMo",
+        "Transformers"
+      ],
+      "note": {
+        "it": "Trascrizione multilingue molto veloce di NVIDIA.",
+        "en": "Very fast multilingual transcription from NVIDIA."
+      },
+      "scoreSource": {
+        "name": "Open ASR Leaderboard, 100 − WER medio inglese",
+        "url": "https://huggingface.co/spaces/hf-audio/open_asr_leaderboard",
+        "date": "2026-12-23"
+      },
+      "variants": [
+        {
+          "quant": "safetensors",
+          "file": "model.safetensors",
+          "fileGb": 2.51,
+          "minVramGb": 4.0,
+          "minUnifiedGb": 4.0,
+          "score": 92.96,
+          "estimate": true,
+          "lbKey": null
+        }
+      ]
+    },
+    {
+      "id": "whisper-large-v3-turbo",
+      "name": "Whisper large-v3-turbo",
+      "categories": [
+        "stt"
+      ],
+      "hfRepo": "openai/whisper-large-v3-turbo",
+      "license": "mit",
+      "commercial": true,
+      "apps": [
+        "Transformers"
+      ],
+      "note": {
+        "it": "Il classico Whisper in versione veloce, molto diffuso.",
+        "en": "The classic Whisper in its fast version, widely used."
+      },
+      "scoreSource": {
+        "name": "Open ASR Leaderboard, 100 − WER medio inglese",
+        "url": "https://huggingface.co/spaces/hf-audio/open_asr_leaderboard",
+        "date": "2026-12-23"
+      },
+      "variants": [
+        {
+          "quant": "safetensors",
+          "file": "model.safetensors",
+          "fileGb": 1.62,
+          "minVramGb": 2.9,
+          "minUnifiedGb": 2.9,
+          "score": 91.25,
+          "estimate": true,
+          "lbKey": null
+        }
+      ]
+    },
+    {
+      "id": "nvidia-nemotron-3-5-transcribe-30b-a4b-fp8",
+      "name": "Nemotron 3.5 Transcribe 30B A4B (FP8)",
+      "categories": [
+        "stt"
+      ],
+      "hfRepo": "nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-FP8",
+      "license": "openmdw-1.1",
+      "commercial": null,
+      "apps": [
+        "NVIDIA NeMo",
+        "Transformers",
+        "vLLM"
+      ],
+      "note": {
+        "it": "Grande modello di trascrizione di NVIDIA, per workstation con oltre 40 GB.",
+        "en": "Large NVIDIA transcription model for workstations with over 40 GB."
+      },
+      "scoreSource": {
+        "name": "Open ASR Leaderboard, 100 − WER medio inglese",
+        "url": "https://huggingface.co/spaces/hf-audio/open_asr_leaderboard",
+        "date": "2026-12-23"
+      },
+      "variants": [
+        {
+          "quant": "FP8 safetensors",
+          "file": "model-00001-of-00004.safetensors",
+          "fileGb": 34.67,
+          "minVramGb": 42.6,
+          "minUnifiedGb": 42.6,
+          "score": 93.88,
+          "estimate": true,
+          "lbKey": null
+        }
+      ]
+    },
+    {
+      "id": "ming-3-0-tts-0-5b",
+      "name": "Ming 3.0 TTS 0.5B",
+      "categories": [
+        "tts"
+      ],
+      "hfRepo": "inclusionAI/Ming-3.0-tts-0.5B",
+      "license": "mit",
+      "commercial": true,
+      "apps": [
+        "Transformers"
+      ],
+      "note": {
+        "it": "Sintesi vocale compatta (0.5B, licenza MIT) di buona qualità.",
+        "en": "Compact text-to-speech (0.5B, MIT license) with good quality."
+      },
+      "scoreSource": {
+        "name": "Artificial Analysis Speech Arena, text to speech (Elo)",
+        "url": "https://artificialanalysis.ai/text-to-speech/leaderboard",
+        "date": "2026-12-28"
+      },
+      "variants": [
+        {
+          "quant": "safetensors",
+          "file": "model.safetensors",
+          "fileGb": 2.96,
+          "minVramGb": 4.6,
+          "minUnifiedGb": 4.6,
+          "score": 1175,
+          "estimate": true,
+          "lbKey": null
+        }
+      ]
+    },
+    {
+      "id": "phonon-31m-en",
+      "name": "Phonon 31M (English)",
+      "categories": [
+        "tts"
+      ],
+      "hfRepo": "gradium/phonon-31m-en",
+      "license": "apache-2.0",
+      "commercial": true,
+      "apps": [
+        "ptts (Python)"
+      ],
+      "note": {
+        "it": "Sintesi vocale inglese minuscola (31M) che gira su qualsiasi PC.",
+        "en": "Tiny English text-to-speech (31M) that runs on any PC."
+      },
+      "scoreSource": {
+        "name": "Artificial Analysis Speech Arena, text to speech (Elo)",
+        "url": "https://artificialanalysis.ai/text-to-speech/leaderboard",
+        "date": "2026-12-28"
+      },
+      "variants": [
+        {
+          "quant": "safetensors",
+          "file": "model.safetensors",
+          "fileGb": 0.1,
+          "minVramGb": 1.1,
+          "minUnifiedGb": 1.1,
+          "score": 1107,
+          "estimate": true,
+          "lbKey": null
+        }
+      ]
+    },
+    {
+      "id": "voxtral-4b-tts-2603",
+      "name": "Voxtral 4B TTS",
+      "categories": [
+        "tts"
+      ],
+      "hfRepo": "mistralai/Voxtral-4B-TTS-2603",
+      "license": "cc-by-nc-4.0",
+      "commercial": false,
+      "apps": [
+        "vLLM"
+      ],
+      "note": {
+        "it": "Sintesi vocale di Mistral da 4B; serve una scheda da almeno 16 GB; licenza non commerciale.",
+        "en": "Mistral 4B text-to-speech; needs a card with at least 16 GB; non-commercial license."
+      },
+      "scoreSource": {
+        "name": "Artificial Analysis Speech Arena, text to speech (Elo)",
+        "url": "https://artificialanalysis.ai/text-to-speech/leaderboard",
+        "date": "2026-12-28"
+      },
+      "variants": [
+        {
+          "quant": "safetensors",
+          "file": "consolidated.safetensors",
+          "fileGb": 8.0,
+          "minVramGb": 16,
+          "minUnifiedGb": 16,
+          "score": 1096,
+          "estimate": false,
+          "lbKey": null
+        }
+      ]
+    },
+    {
+      "id": "kokoro-82m",
+      "name": "Kokoro 82M v1.0",
+      "categories": [
+        "tts"
+      ],
+      "hfRepo": "hexgrad/Kokoro-82M",
+      "license": "apache-2.0",
+      "commercial": true,
+      "apps": [
+        "kokoro (Python)"
+      ],
+      "note": {
+        "it": "Sintesi vocale leggerissima (82M, Apache 2.0), voce naturale su qualsiasi PC.",
+        "en": "Very light text-to-speech (82M, Apache 2.0), natural voice on any PC."
+      },
+      "scoreSource": {
+        "name": "Artificial Analysis Speech Arena, text to speech (Elo)",
+        "url": "https://artificialanalysis.ai/text-to-speech/leaderboard",
+        "date": "2026-12-28"
+      },
+      "variants": [
+        {
+          "quant": "pth",
+          "file": "kokoro-v1_0.pth",
+          "fileGb": 0.33,
+          "minVramGb": 1.4,
+          "minUnifiedGb": 1.4,
+          "score": 1062,
           "estimate": true,
           "lbKey": null
         }

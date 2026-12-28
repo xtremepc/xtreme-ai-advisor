@@ -19,12 +19,15 @@ function schemaOk(index, results, speed) {
   return withMemory;
 }
 
-// Unisce i tre file: results → index per `model`; solo llama.cpp con memoria numerica;
+// Unisce i tre file: results → index per nome del modello (in index.json il nome della riga di results è
+// `deepswe_model`, con l'harness tra parentesi; `model` se manca); solo llama.cpp con memoria numerica;
 // per lo stesso file (base_model + quant) resta la riga con `index` più alto.
 function buildRows(index, results, speed) {
   const byModel = new Map();
   for (const r of index) {
-    if (r && typeof r.model === 'string' && typeof r.key === 'string' && isNum(r.index)) byModel.set(r.model, r);
+    if (!r || typeof r.key !== 'string' || !isNum(r.index)) continue;
+    const name = isText(r.deepswe_model) ? r.deepswe_model : r.model;
+    if (isText(name)) byModel.set(name, r);
   }
   const tok = new Map();
   for (const r of speed) {

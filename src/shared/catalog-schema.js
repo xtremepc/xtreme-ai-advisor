@@ -1,5 +1,5 @@
 // Schema del catalogo (schema 1) e la sua validazione. Chiavi sconosciute: ignorate.
-const CATEGORY_IDS = ['agents', 'chat', 'vision', 'image', 'video', 'voice'];
+const CATEGORY_IDS = ['agents', 'chat', 'vision', 'image', 'video', 'stt', 'tts'];
 const TEXT_CATEGORY_IDS = ['agents', 'chat', 'vision'];
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);

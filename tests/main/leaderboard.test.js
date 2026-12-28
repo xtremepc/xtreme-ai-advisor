@@ -39,6 +39,15 @@ describe('loadLeaderboard', () => {
     });
     expect(out.rows.find((r) => r.key === 'qwen4-q2').tokS).toBe(85.1);
   });
+  it('index.json con deepswe_model: results si abbina per quel nome, non per model', async () => {
+    const index = fx('index');
+    const results = fx('results');
+    const ink = results.rows.find((r) => r.model === 'Inkling 2 Mini UD-Q4_K_XL (llama.cpp, high)');
+    ink.model = 'Inkling 2 Mini UD-Q4_K_XL (llama.cpp, high, Pi)';
+    index.rows.find((r) => r.key === 'inkling-q4').deepswe_model = ink.model;
+    const out = await loadLeaderboard({ fetch: server({ index, results }), store: memStore(), now: 1 });
+    expect(out.rows.find((r) => r.key === 'inkling-q4')).toMatchObject({ model: ink.model, index: 45.6 });
+  });
   it('senza riga in speed.json → tokS null', async () => {
     const speed = fx('speed'); speed.rows = speed.rows.filter((r) => r.key !== 'inkling-q4');
     const out = await loadLeaderboard({ fetch: server({ speed }), store: memStore(), now: 1 });

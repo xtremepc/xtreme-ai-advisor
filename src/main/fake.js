@@ -45,7 +45,8 @@ const CATALOG = {
     { id: 'vision', name: { it: 'Visione', en: 'Vision' }, text: true },
     { id: 'image', name: { it: 'Creazione immagini', en: 'Image creation' }, text: false },
     { id: 'video', name: { it: 'Creazione video', en: 'Video creation' }, text: false },
-    { id: 'voice', name: { it: 'Voce', en: 'Voice' }, text: false },
+    { id: 'stt', name: { it: 'Trascrizione vocale', en: 'Speech to text' }, text: false },
+    { id: 'tts', name: { it: 'Sintesi vocale', en: 'Text to speech' }, text: false },
   ],
   models: [
     model('modello-prova-a', 'Modello di prova A', ['agents', 'chat'], {
@@ -102,15 +103,15 @@ const CATALOG = {
       apps: ['ComfyUI'], it: 'Modello di prova: video di qualità, molta memoria.', en: 'Test model: quality video, lots of memory.',
       variants: [v('bf16', 'modello-prova-j-bf16.safetensors', 28, 24, 30, 78)],
     }),
-    model('modello-prova-k', 'Modello di prova voce K', ['voice'], {
+    model('modello-prova-k', 'Modello di prova voce K', ['stt'], {
       license: 'mit', apps: ['Whisper.cpp'], it: 'Modello di prova: trascrive l’audio in testo.', en: 'Test model: turns speech into text.',
       variants: [v('Q8_0', 'modello-prova-k-Q8_0.bin', 1.6, 3, 3.5, 74)],
     }),
-    model('modello-prova-l', 'Modello di prova voce L', ['voice'], {
+    model('modello-prova-l', 'Modello di prova voce L', ['tts'], {
       apps: ['LM Studio'], it: 'Modello di prova: legge il testo ad alta voce.', en: 'Test model: reads text aloud.',
       variants: [v('fp16', 'modello-prova-l-fp16.onnx', 0.35, 1.5, 2, 62)],
     }),
-    model('modello-prova-m', 'Modello di prova voce M', ['voice'], {
+    model('modello-prova-m', 'Modello di prova voce M', ['tts'], {
       apps: ['LM Studio'], it: 'Modello di prova: voce naturale in molte lingue.', en: 'Test model: natural voice in many languages.',
       variants: [v('Q8_0', 'modello-prova-m-Q8_0.gguf', 3.1, 5, 5.5, 69)],
     }),

@@ -62,20 +62,20 @@ test.describe.serial('test di fumo', () => {
   });
 
   test('le viste: consigli, scheda, tutti i modelli, il tuo PC, impostazioni', async () => {
-    expect(await page.locator('.cat').count()).toBe(6);
+    expect(await page.locator('.cat').count()).toBe(7);
     expect(await page.locator('.brief .mem-kind').textContent()).toBe('scheda video');
     expect(await page.locator('.side-status').textContent()).toContain('Offline: catalogo del');
     await page.click('.cat[data-cat="chat"] .winner .btn-dark');
     expect(await page.locator('.view-title').textContent()).toBe('Modello di prova B');
     expect(await page.locator('.file-name').textContent()).toBe('modello-prova-b-Q4_K_M.gguf');
     await page.click('.back');
-    expect(await page.locator('.cat').count()).toBe(6);
+    expect(await page.locator('.cat').count()).toBe(7);
     await page.click('[data-nav="all"]');
     expect(await page.locator('input.fit-only').isChecked()).toBe(true);
     // dopo il ridisegno il fuoco resta sul controllo usato (data-focus-key)
-    await page.focus('.seg-btn[data-cat="voice"]');
+    await page.focus('.seg-btn[data-cat="tts"]');
     await page.keyboard.press('Enter');
-    expect(await page.evaluate(() => document.activeElement.dataset.focusKey)).toBe('cat-voice');
+    expect(await page.evaluate(() => document.activeElement.dataset.focusKey)).toBe('cat-tts');
     await page.click('[data-nav="pc"]');
     expect(await page.locator('.view-pc').textContent()).toContain('NVIDIA GeForce RTX 4070');
     await page.click('[data-nav="settings"]');

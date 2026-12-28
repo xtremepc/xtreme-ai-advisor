@@ -11,7 +11,8 @@ const CATS = [
   { id: 'vision', name: { it: 'v', en: 'v' }, text: true },
   { id: 'image', name: { it: 'i', en: 'i' }, text: false },
   { id: 'video', name: { it: 'vd', en: 'vd' }, text: false },
-  { id: 'voice', name: { it: 'vo', en: 'vo' }, text: false },
+  { id: 'stt', name: { it: 'st', en: 'st' }, text: false },
+  { id: 'tts', name: { it: 'ts', en: 'ts' }, text: false },
 ];
 const variant = (quant, fileGb, minVramGb, score, lbKey = null, minUnifiedGb = minVramGb + 1) =>
   ({ quant, file: `${quant}.gguf`, fileGb, minVramGb, minUnifiedGb, score, estimate: false, lbKey });
@@ -27,7 +28,7 @@ const CATALOG = {
     model('img-sd', ['image'], [variant('fp8', 6, 8, 70)]),
     model('img-flux', ['image'], [variant('fp8', 12, 14, 90)]),
     model('vid-big', ['video'], [variant('fp8', 20, 24, 80)]),
-    model('voice-tts', ['voice'], [variant('fp16', 1, 2, 60)]),
+    model('voice-tts', ['tts'], [variant('fp16', 1, 2, 60)]),
     model('unscored', ['chat'], [variant('Q4', 1, 1, null)]),
   ],
 };
@@ -83,6 +84,15 @@ describe('buildCandidates', () => {
     expect(c.some((x) => x.model.id === 'small-chat')).toBe(false);
     expect(c.filter((x) => x.model.isNew).map((x) => x.model.name)).toEqual(['Big Model']);
   });
+  it('righe «uncensored» o «abliterated» della classifica non diventano candidati nuovi', () => {
+    const lb = [
+      ...LB,
+      { ...LB[1], key: 'k-unc', model: 'Mid Uncensored Q4', baseModel: 'Mid Model' },
+      { ...LB[1], key: 'k-abl', model: 'Abliterated Mid Q4', baseModel: 'Mid-ABLITERATED' },
+    ];
+    const nw = buildCandidates(CATALOG, lb, new Map()).filter((x) => x.model.isNew);
+    expect(nw.map((x) => x.variant.lbKey)).toEqual(['k-big', 'k-mid']);
+  });
   it('senza classifica (null/vuota) solo catalogo', () => {
     expect(buildCandidates(CATALOG, null, null).some((x) => x.model.isNew)).toBe(false);
   });
@@ -120,8 +130,17 @@ describe('recommend', () => {
   });
   it('categoria del catalogo senza candidati → none', () => {
     const cat = structuredClone(CATALOG);
-    cat.models = cat.models.filter((m) => !m.categories.includes('voice'));
-    expect(run(nv(24), { lb: [], catalog: cat }).voice).toEqual({ best: null, alternatives: [], all: [], reason: 'none' });
+    cat.models = cat.models.filter((m) => !m.categories.includes('tts'));
+    expect(run(nv(24), { lb: [], catalog: cat }).tts).toEqual({ best: null, alternatives: [], all: [], reason: 'none' });
+  });
+  it('agents senza classifica: le varianti con lbKey restano sulla scala della classifica (indice del catalogo)', () => {
+    const cat = structuredClone(CATALOG);
+    // small-chat ha un punteggio del catalogo alto (33) ma su un'altra scala: non deve battere l'indice 20
+    cat.models.push(model('lb-only', ['agents'], [variant('Q4', 2, 3, 20, 'k-gone'), variant('Q8', 4, 5, 25)]));
+    const r = run(nv(24), { lb: [], catalog: cat });
+    expect(r.agents.best).toMatchObject({ model: { id: 'lb-only' }, variant: { quant: 'Q4' }, scoreKind: 'leaderboard', score: 20 });
+    expect(ids(r.agents.alternatives)).toEqual([]);
+    expect(r.agents.all.find((p) => p.model.id === 'small-chat')).toMatchObject({ scoreKind: 'catalog' });
   });
   it('agents: un modello abbinato della classifica ci sta → i piccoli del catalogo non compaiono in best/alternatives', () => {
     const cat = structuredClone(CATALOG);
@@ -242,7 +261,7 @@ describe('Review Focus con profili completi', () => {
     expect(r.video).toMatchObject({ best: null, reason: 'none' });
     expect(r.video.all.length).toBeGreaterThan(0);
     expect(r.image).toMatchObject({ best: null, reason: 'none' }); // 8 GB per l'immagine > 4
-    expect(r.voice.best).toMatchObject({ model: { id: 'voice-tts' } });
+    expect(r.tts.best).toMatchObject({ model: { id: 'voice-tts' } });
   });
   it('5: Mac con 8 GB → budget ≈ 3,3 GB, oltre non «Ci sta»', () => {
     const profile = pc({
@@ -260,6 +279,6 @@ describe('Review Focus con profili completi', () => {
         if (p.variant.minUnifiedGb > budget.gb) expect(p.fit).not.toBe('ok');
       }
     }
-    expect(r.voice.best).toMatchObject({ model: { id: 'voice-tts' } }); // serve 3 ≤ 3,33
+    expect(r.tts.best).toMatchObject({ model: { id: 'voice-tts' } }); // serve 3 ≤ 3,33
   });
 });

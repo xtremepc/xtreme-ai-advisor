@@ -10,7 +10,9 @@
     "icon": "node scripts/make-icon.mjs",
     "dist:mac": "npm run build && electron-builder --mac --publish never",
     "dist:win": "npm run build && electron-builder --win --publish never",
-    "schermate": "npm run build && node scripts/schermate.mjs"
+    "schermate": "npm run build && node scripts/schermate.mjs",
+    "catalogo:abbina": "node strumenti/costruisci-catalogo.mjs",
+    "catalogo:controlla": "node strumenti/controlla-catalogo.mjs"
   },
   "license": "UNLICENSED",
   "description": "Xtreme AI Advisor",

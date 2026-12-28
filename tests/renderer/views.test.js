@@ -89,7 +89,7 @@ describe('Consigli', () => {
   it('ogni categoria: il migliore in grande con esito, punteggio e fonte, più due alternative', () => {
     const el = mount(renderAdvice(makeCtx()));
     const tiles = el.querySelectorAll('.cat');
-    expect(tiles).toHaveLength(6);
+    expect(tiles).toHaveLength(7);
     const chat = el.querySelector('.cat[data-cat="chat"]');
     expect(chat.querySelector('.winner-name').textContent).toBe('Modello di prova B');
     expect(chat.querySelector('.winner .fit').textContent).toBe('Ci sta');
@@ -247,8 +247,8 @@ describe('Tutti i modelli', () => {
   it('scelta della categoria', () => {
     const ctx = makeCtx();
     const el = mount(renderAll(ctx));
-    el.querySelector('.seg-btn[data-cat="voice"]').click();
-    expect(ctx.state.all.cat).toBe('voice');
+    el.querySelector('.seg-btn[data-cat="tts"]').click();
+    expect(ctx.state.all.cat).toBe('tts');
     expect(ctx.calls.rerender).toBe(1);
   });
 });

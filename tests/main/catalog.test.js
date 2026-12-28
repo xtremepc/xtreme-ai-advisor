@@ -20,7 +20,7 @@ describe('validateCatalog', () => {
     expect(r.ok).toBe(true);
     expect(r.catalog.models).toHaveLength(1);
   });
-  it('catalogo incluso (provvisorio) valido', () => {
+  it('catalogo incluso valido', () => {
     const json = JSON.parse(fs.readFileSync(path.join(__dirname, '../../data/catalogo.json'), 'utf8'));
     expect(validateCatalog(json).ok).toBe(true);
   });
@@ -108,5 +108,55 @@ describe('loadCatalog', () => {
     const r = await loadCatalog({ fetch: reply(catalog('2027-01-10')), store, bundledPath: bundledFile('2026-12-28') });
     expect(r).toMatchObject({ source: 'cache', updated: '2027-02-01' });
     expect(store.data.catalogCache.catalog.updated).toBe('2027-02-01');
+  });
+});
+
+// Regole del catalogo vero (data/catalogo.json), controllabili senza rete. La verifica dei file su Hugging Face
+// è in `npm run catalogo:controlla`.
+describe('catalogo incluso: regole', () => {
+  const real = JSON.parse(fs.readFileSync(path.join(__dirname, '../../data/catalogo.json'), 'utf8'));
+  const TEXT = ['agents', 'chat', 'vision'];
+  const inCat = (id) => real.models.filter((m) => m.categories.includes(id));
+
+  it('categorie nell\'ordine fisso, voce divisa in trascrizione e sintesi', () => {
+    expect(real.categories.map((c) => c.id)).toEqual(['agents', 'chat', 'vision', 'image', 'video', 'stt', 'tts']);
+    expect(real.categories.filter((c) => c.text).map((c) => c.id)).toEqual(TEXT);
+  });
+  it('ogni categoria ha modelli; ogni modello un id unico e una sola categoria', () => {
+    for (const c of real.categories) expect(inCat(c.id).length).toBeGreaterThan(0);
+    expect(new Set(real.models.map((m) => m.id)).size).toBe(real.models.length);
+    for (const m of real.models) expect(m.categories).toHaveLength(1);
+  });
+  it('niente modelli «uncensored»/«abliterated», niente Strata, niente varianti con file accessori fuori da visione', () => {
+    for (const m of real.models) {
+      expect(`${m.name} ${m.hfRepo}`).not.toMatch(/uncensored|abliterated/i);
+      expect(m.apps.join(' ')).not.toMatch(/strata/i);
+      if (m.categories[0] !== 'vision') for (const v of m.variants) expect(v.extraFiles).toBeUndefined();
+    }
+  });
+  it('una sola fonte (scala) per categoria; in agents la classifica (lbKey) e la fonte dei modelli piccoli', () => {
+    for (const c of real.categories) {
+      const sources = new Set(inCat(c.id).filter((m) => !m.variants.some((v) => v.lbKey)).map((m) => m.scoreSource.name.split(' dalla scheda')[0]));
+      expect(sources.size, c.id).toBeLessThanOrEqual(1);
+    }
+  });
+  it('ogni variante ha un punteggio; memoria: classifica (non stima) o stima dichiarata', () => {
+    for (const m of real.models) {
+      for (const v of m.variants) {
+        expect(typeof v.score).toBe('number');
+        expect(v.minVramGb).toBeGreaterThan(0);
+        expect(v.minUnifiedGb).toBeGreaterThan(0);
+        if (v.lbKey) expect(v.estimate).toBe(false);
+        if (TEXT.includes(m.categories[0]) && !v.lbKey) {
+          // testo senza classifica: file (+ mmproj) + 1,5 GB, segnato come stima
+          const extra = (v.extraFiles || []).reduce((s, x) => s + x.gb, 0);
+          expect(v.estimate).toBe(true);
+          expect(Math.abs(v.minVramGb - (v.fileGb + extra + 1.5))).toBeLessThanOrEqual(0.051); // arrotondato a 0,1
+        }
+      }
+    }
+  });
+  it('commercial: vero solo con apache-2.0, mit o cc-by-4.0', () => {
+    for (const m of real.models) if (m.commercial === true) expect(['apache-2.0', 'mit', 'cc-by-4.0']).toContain(m.license);
   });
 });
