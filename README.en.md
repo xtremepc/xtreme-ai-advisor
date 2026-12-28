@@ -24,7 +24,7 @@ Program page, with description and licence: [xtremepc.it/download#xtreme-ai-advi
 
 ![Xtreme AI Advisor recommendations: the best model for each use, with your PC at a glance](docs/schermate/advice-1440x900-en.png)
 
-*The screenshots use sample data: names and scores are not those of a real computer or model.*
+*The screenshots show the app's real catalogue on a sample PC (Intel Core i7, 32 GB of RAM, NVIDIA GeForce RTX 4070 with 12 GB).*
 
 ## Features
 
@@ -33,7 +33,8 @@ Program page, with description and licence: [xtremepc.it/download#xtreme-ai-advi
 - For each use it names **the best model** for your computer and **two alternatives**: agents and coding, chat and writing, vision and documents, image creation, video creation, speech-to-text, text-to-speech.
 - Every model gets a clear verdict: **Fits**, **Works, but slower** or **Not suitable**, with the memory it needs.
 - If no model suits a use, it says so and explains why: no empty lists.
-- A direct link to the model page on Hugging Face, with the exact file name to download, the quantisation, the size and the free disk space.
+- A direct link to the model page on Hugging Face (to open or copy), with the exact name of every file to download (including accessory files, such as the `mmproj` projector of vision models, and all the parts of split files), the quantisation, the size and the free disk space.
+- Image and video creation only with a dedicated graphics card or a Mac with Apple Silicon: without one, the app says so.
 
 ### All models
 - The complete list, by use, with each model's verdict on your computer.
@@ -44,9 +45,10 @@ Program page, with description and licence: [xtremepc.it/download#xtreme-ai-advi
 - Values the system does not provide show as "not available": never invented numbers. Nothing to enter by hand.
 
 ### Settings and about
-- Language: same as the system, Italian or English.
-- Version information, licence and third-party components.
-- A notice when a new version is out, with a link to the website page.
+- **Language:** same as the system, Italian or English.
+- **Data:** the date of the data in use (updated from the website or, offline, the bundled catalogue) and the **Update data** button, which downloads the catalogue and the leaderboard again.
+- **About:** app name and version, the **Read the licence** button (including third-party components) and the copyright.
+- When a new version is out, the about section shows a notice with a link to download it from xtremepc.it.
 
 ### How it chooses
 - The model catalogue comes from public Hugging Face pages; for agents and coding it also uses the [OpenEvals Local LLM Leaderboard](https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard), read live.
@@ -59,13 +61,13 @@ Program page, with description and licence: [xtremepc.it/download#xtreme-ai-advi
 *All models, with the verdict on your computer.*
 
 ![A model page: memory needed, file to download, score source](docs/schermate/model-1440x900-en.png)
-*A model page: memory needed, file to download and score source.*
+*A model page: memory needed, files to download (with the `mmproj` file of vision models) and score source.*
 
 ![Your PC: processor, RAM, graphics card and memory for models](docs/schermate/pc-1440x900-en.png)
 *Your PC, as the app read it.*
 
-![Settings and about: language, version, third-party components](docs/schermate/settings-1440x900-en.png)
-*Language, version, licence and third-party components.*
+![Settings and about: language, data, version and licence](docs/schermate/settings-1440x900-en.png)
+*Language, data refresh, version and licence.*
 
 ## Requirements
 

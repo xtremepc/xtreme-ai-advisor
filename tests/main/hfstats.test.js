@@ -26,6 +26,17 @@ describe('loadHfStats', () => {
     expect(m.has('org/lento')).toBe(false);
     expect(store.data.hfStatsCache?.['org/lento']).toBeUndefined();
   });
+  it('tempo massimo complessivo: restituisce quello che è arrivato, gli altri restano assenti (non gone)', async () => {
+    const fetch = vi.fn((url) => (url.endsWith('/org/veloce') ? Promise.resolve(ok({ downloads: 5, likes: 1 })) : new Promise(() => {})));
+    const store = memStore();
+    const t0 = Date.now();
+    const m = await loadHfStats(['org/veloce', 'org/lento1', 'org/lento2'], { fetch, store, now: 1, deadlineMs: 50, timeoutMs: 60_000 });
+    expect(Date.now() - t0).toBeLessThan(1000);
+    expect(m.get('org/veloce')).toMatchObject({ downloads: 5, gone: false });
+    expect(m.has('org/lento1')).toBe(false);
+    expect(m.has('org/lento2')).toBe(false);
+    expect(Object.keys(store.data.hfStatsCache)).toEqual(['org/veloce']);
+  });
   it('errore 500 o JSON rotto → voce assente', async () => {
     const f500 = vi.fn(async () => ({ ok: false, status: 500, url: 'https://huggingface.co/x', text: async () => '' }));
     expect((await loadHfStats(['org/a'], { fetch: f500, store: memStore(), now: 1 })).size).toBe(0);

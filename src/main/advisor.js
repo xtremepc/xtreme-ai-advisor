@@ -3,7 +3,7 @@ const { buildCandidates, recommend } = require('../shared/recommend');
 
 // Collega profilo + catalogo + classifica + statistiche HF → consigli. Non lancia mai verso la pagina:
 // ogni sorgente è protetta; senza catalogo → {error: 'catalog'} col profilo.
-// loaders = {catalog(), leaderboard(), hfStats(repos)}; detect() legge l'hardware.
+// loaders = {catalog(), leaderboard({force}), hfStats(repos, {force})}; detect() legge l'hardware.
 function createAdvisor({ detect, loaders }) {
   let profilePromise = null;
   // L'hardware si legge una volta per sessione; un errore non resta in cache (il prossimo giro riprova).
@@ -24,14 +24,14 @@ function createAdvisor({ detect, loaders }) {
     const profile = await attempt(getProfile, null);
     if (!profile) return { error: 'profile' };
     const budget = memoryBudget(profile);
-    let loaded;
-    try {
-      loaded = await loaders.catalog({ force });
-    } catch {
-      return { error: 'catalog', profile, budget };
-    }
+    // Catalogo e classifica partono insieme; le statistiche (servono i repository del catalogo) hanno un tempo
+    // massimo loro (vedi loadHfStats): la prima schermata non aspetta una rete lenta.
+    const [loaded, lb] = await Promise.all([
+      attempt(() => loaders.catalog(), null),
+      attempt(() => loaders.leaderboard({ force }), null),
+    ]);
+    if (!loaded) return { error: 'catalog', profile, budget };
     const { catalog } = loaded;
-    const lb = await attempt(() => loaders.leaderboard({ force }), null);
     const repos = catalog.models.map((m) => m.hfRepo);
     const hfStats = await attempt(() => loaders.hfStats(repos, { force }), new Map());
     const candidates = buildCandidates(catalog, lb ? lb.rows : [], hfStats);
@@ -50,7 +50,7 @@ function createAdvisor({ detect, loaders }) {
     };
   }
 
-  // Gli argomenti dell'IPC si ignorano: solo refresh forza un nuovo scaricamento.
+  // Gli argomenti dell'IPC si ignorano: solo refresh forza classifica e statistiche (il catalogo prova sempre il sito).
   return { getProfile, getData: () => run(false), refresh: () => run(true) };
 }
 

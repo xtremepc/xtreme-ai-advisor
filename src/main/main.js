@@ -4,7 +4,7 @@ const { resolveDataDir, resolveBundledData, licenseCandidates, readLicenseText }
 const { registerAppIpc } = require('./ipc');
 const { isAllowedExternal } = require('./links');
 const { createStore } = require('./store');
-const { createFake } = require('./fake');
+const { createFake, createScreenshotSources } = require('./fake');
 const { detectHardware } = require('./hardware');
 const { createUpdater } = require('./updates');
 const { createAdvisor } = require('./advisor');
@@ -117,7 +117,9 @@ if (!app.requestSingleInstanceLock()) {
     setupMenu();
     // Dati finti solo in sviluppo: l'app impacchettata li ignora. Preferenze a parte, per non toccare le vere.
     const fakeMode = !app.isPackaged && process.env.XA_FAKE_DATA === '1';
-    const store = createStore(path.join(app.getPath('userData'), fakeMode ? 'prefs-fake.json' : 'prefs.json'));
+    // Schermate (solo in sviluppo): PC d'esempio con il catalogo vero, senza rete.
+    const shotMode = !app.isPackaged && !fakeMode && process.env.XA_SCREENSHOT === '1';
+    const store = createStore(path.join(app.getPath('userData'), fakeMode || shotMode ? 'prefs-fake.json' : 'prefs.json'));
     // Dati veri: hardware (una volta per sessione), catalogo, classifica e statistiche Hugging Face.
     const fetchOpts = { fetch: globalThis.fetch, store };
     const bundledPath = path.join(resolveBundledData({
@@ -140,7 +142,7 @@ if (!app.requestSingleInstanceLock()) {
       setLastCheck: (v) => store.set('lastUpdateCheck', v),
       getSaved: () => store.get('lastUpdate') ?? null,
       setSaved: (v) => store.set('lastUpdate', v),
-      offline: fakeMode,
+      offline: fakeMode || shotMode,
       headers: { 'User-Agent': `XtremeAIAdvisor/${app.getVersion()}` },
     });
     const licenseFiles = licenseCandidates({
@@ -148,7 +150,10 @@ if (!app.requestSingleInstanceLock()) {
       execPath: process.execPath, appRoot: path.join(__dirname, '..', '..'),
     });
     registerAppIpc({
-      store, sources: fakeMode ? createFake() : realSources, updater, readLicense: () => readLicenseText(licenseFiles),
+      store,
+      sources: fakeMode ? createFake() : (shotMode ? createScreenshotSources({ bundledPath }) : realSources),
+      updater,
+      readLicense: () => readLicenseText(licenseFiles),
     });
     // Nessun permesso alla pagina (microfono, posizione, notifiche...): non ne serve nessuno.
     session.defaultSession.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));

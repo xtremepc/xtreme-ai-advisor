@@ -113,6 +113,15 @@ describe('Consigli', () => {
     expect(video.querySelector('.none-why').textContent).toBe(t('advice.none.why', { have: '12 GB' }));
   });
 
+  it('immagini e video senza scheda grafica: il motivo lo dice', () => {
+    const d = structuredClone(data);
+    d.recommendations.video = { ...d.recommendations.video, best: null, alternatives: [], reason: 'noGpu' };
+    const video = mount(renderAdvice(makeCtx(d))).querySelector('.cat[data-cat="video"]');
+    expect(video.querySelector('.none-title').textContent).toBe(t('advice.none'));
+    expect(video.querySelector('.none-why').textContent).toBe(t('advice.none.noGpu'));
+    expect(t('advice.none.noGpu')).toMatch(/scheda grafica/);
+  });
+
   it('categoria senza modelli: messaggio, non riquadro muto', () => {
     const d = structuredClone(data);
     d.recommendations.video = { best: null, alternatives: [], all: [], reason: 'none' };
@@ -207,6 +216,96 @@ describe('Scheda del modello', () => {
     expect(el.querySelector('.kv-size dd').textContent).toBe('11,9 GB (stima)');
     expect(el.querySelector('.disk-low').textContent).toBe(t('model.diskLow'));
     expect(el.querySelector('.kv-commercial dd').textContent).toBe('No');
+  });
+
+  const clip = () => {
+    const written = [];
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (s) => { written.push(s); } }, configurable: true });
+    return written;
+  };
+  const tick = () => new Promise((r) => setTimeout(r, 0));
+
+  it('visione: il file mmproj sotto il file principale, ognuno col suo «Copia nome file»', async () => {
+    const written = clip();
+    const pick = structuredClone(chatBest());
+    pick.variant.file = 'gemma-4-31B-it-UD-Q4_K_XL.gguf';
+    pick.variant.extraFiles = [{ file: 'mmproj-F16.gguf', gb: 1.2 }];
+    const ctx = makeCtx();
+    const el = mount(renderModel(ctx, { pick, catId: 'vision' }));
+    const names = [...el.querySelectorAll('.card-file .file-name')].map((n) => n.textContent);
+    expect(names).toEqual(['gemma-4-31B-it-UD-Q4_K_XL.gguf', 'mmproj-F16.gguf']);
+    expect(text(el.querySelector('.card-file'))).toContain(t('model.extraFiles'));
+    expect(el.querySelector('.file-extra .file-extra-size').textContent).toBe('1,2 GB');
+    const copies = [...el.querySelectorAll('.card-file button')].filter((b) => b.textContent === t('model.copy'));
+    expect(copies).toHaveLength(2);
+    copies[1].click();
+    await tick();
+    expect(written).toEqual(['mmproj-F16.gguf']);
+  });
+
+  it('extraFiles come semplici nomi', () => {
+    const pick = structuredClone(chatBest());
+    pick.variant.extraFiles = ['mmproj-model-f16.gguf'];
+    const el = mount(renderModel(makeCtx(), { pick, catId: 'vision' }));
+    expect(el.querySelector('.file-extra .file-name').textContent).toBe('mmproj-model-f16.gguf');
+    expect(el.querySelector('.file-extra .file-extra-size')).toBeNull();
+  });
+
+  it('file diviso in parti: «parte 1 di N», dimensione totale; cartella: scarica tutto', () => {
+    const pick = structuredClone(chatBest());
+    pick.variant.file = 'Qwen4-35B-A3B-QUASAR-Q8_0-00001-of-00002.gguf';
+    pick.variant.fileGb = 60.37;
+    let el = mount(renderModel(makeCtx(), { pick, catId: 'agents' }));
+    expect(el.querySelector('.file-hint').textContent).toBe(t('model.split', { n: 2 }));
+    expect(el.querySelector('.file-hint').textContent).toContain('Parte 1 di 2: scarica tutte le 2 parti');
+    expect(el.querySelector('.kv-size dd').textContent).toBe('60,4 GB');
+    document.body.replaceChildren();
+    pick.variant.file = 'Model-Q4_K_M-00001-of-00003.gguf';
+    el = mount(renderModel(makeCtx(), { pick, catId: 'agents' }));
+    expect(el.querySelector('.file-hint').textContent).toBe(t('model.split', { n: 3 }));
+    document.body.replaceChildren();
+    // checkpoint per librerie (anche diviso, come Nemotron): serve tutto il repository
+    for (const f of ['model-00001-of-00004.safetensors', 'model.safetensors', 'kokoro-v1_0.pth']) {
+      pick.variant.file = f;
+      el = mount(renderModel(makeCtx(), { pick, catId: 'stt' }));
+      expect(el.querySelector('.file-hint').textContent, f).toBe(t('model.wholeRepo'));
+      document.body.replaceChildren();
+    }
+    document.body.replaceChildren();
+    pick.variant.file = 'UD-Q4_K_XL/';
+    el = mount(renderModel(makeCtx(), { pick, catId: 'vision' }));
+    expect(el.querySelector('.file-hint').textContent).toBe(t('model.folder'));
+    document.body.replaceChildren();
+    el = mount(renderModel(makeCtx(), { pick: chatBest(), catId: 'chat' }));
+    expect(el.querySelector('.file-hint')).toBeNull();
+  });
+
+  it('«Copia link» copia l\'indirizzo della pagina su Hugging Face (o della ricerca per i nuovi)', async () => {
+    const written = clip();
+    const ctx = makeCtx();
+    const el = mount(renderModel(ctx, { pick: chatBest(), catId: 'chat' }));
+    byText(el, 'button', 'Copia link').click();
+    await tick();
+    expect(written).toEqual(['https://huggingface.co/example-org/modello-prova-b']);
+    expect(ctx.calls.toasts).toEqual([t('model.linkCopied')]);
+    const fresh = data.recommendations.agents.all.find((p) => p.model.isNew);
+    const el2 = mount(renderModel(makeCtx(), { pick: fresh, catId: 'agents' }));
+    byText(el2, 'button', 'Copia link').click();
+    await tick();
+    expect(written[1]).toBe(fresh.model.searchUrl);
+    expect(written[1]).toMatch(/^https:\/\/huggingface\.co\/models\?search=/);
+  });
+
+  it('Draw Things fuori dal Mac: «(solo Mac)»; sul Mac il nome e basta', () => {
+    const pick = structuredClone(data.recommendations.image.best);
+    pick.model.apps = ['Unsloth Studio', 'Draw Things'];
+    let el = mount(renderModel(makeCtx(), { pick, catId: 'image' })); // profilo finto: Windows
+    expect(el.querySelector('.kv-apps dd').textContent).toBe('Unsloth Studio, Draw Things (solo Mac)');
+    document.body.replaceChildren();
+    const d = structuredClone(data);
+    d.profile.os.platform = 'darwin';
+    el = mount(renderModel(makeCtx(d), { pick, catId: 'image' }));
+    expect(el.querySelector('.kv-apps dd').textContent).toBe('Unsloth Studio, Draw Things');
   });
 
   it('modello nuovo senza file: etichetta, ricerca e nessun «Copia»', () => {

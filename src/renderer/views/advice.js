@@ -111,9 +111,10 @@ function noneBox(ctx, rec) {
   const { t, lang, data } = ctx;
   const box = h('div', 'none');
   box.append(h('p', 'none-title', t('advice.none')));
-  const why = rec && rec.all && rec.all.length
-    ? t('advice.none.why', { have: fmtGb(data.budget.gb, t, lang) })
-    : t('advice.none.empty');
+  let why;
+  if (rec && rec.reason === 'noGpu') why = t('advice.none.noGpu');
+  else if (rec && rec.all && rec.all.length) why = t('advice.none.why', { have: fmtGb(data.budget.gb, t, lang) });
+  else why = t('advice.none.empty');
   box.append(h('p', 'none-why', why));
   return box;
 }

@@ -29,6 +29,21 @@ describe('validateCatalog', () => {
     const r = validateCatalog(catalog('2026-12-28', [{ ...model(), baseModel: 3 }]));
     expect(r.errors).toContain('models[0].baseModel: non è testo');
   });
+  it('extraFiles facoltativo: {file, gb} o nomi; altro → errore', () => {
+    const withExtra = (extraFiles) => validateCatalog(catalog('2026-12-28', [{ ...model(), variants: [{ ...variant(), extraFiles }] }]));
+    expect(withExtra([{ file: 'mmproj-F16.gguf', gb: 1.2 }]).ok).toBe(true);
+    expect(withExtra(['mmproj-F16.gguf']).ok).toBe(true);
+    expect(withExtra([{ file: 'mmproj-F16.gguf' }]).ok).toBe(true);
+    for (const bad of ['mmproj.gguf', [{ gb: 1 }], [{ file: 'x', gb: '1' }], [3]]) {
+      expect(withExtra(bad).errors).toContain('models[0].variants[0].extraFiles: non è un elenco di file');
+    }
+  });
+  it('needsGpu facoltativo nelle categorie; se c\'è vero/falso', () => {
+    const withCat = (c) => validateCatalog({ ...catalog(), categories: [{ id: 'chat', name: { it: 'Chat', en: 'Chat' }, text: true, ...c }] });
+    expect(withCat({ needsGpu: true }).ok).toBe(true);
+    expect(withCat({ needsGpu: false }).ok).toBe(true);
+    expect(withCat({ needsGpu: 'sì' }).errors).toContain('categories[0].needsGpu: non è vero/falso');
+  });
   it('manca hfRepo → errore con il percorso', () => {
     const m = model(); delete m.hfRepo;
     const r = validateCatalog(catalog('2026-12-28', [m]));
@@ -153,10 +168,13 @@ describe('catalogo incluso: regole', () => {
         expect(v.minUnifiedGb).toBeGreaterThan(0);
         if (v.lbKey) expect(v.estimate).toBe(false);
         if (TEXT.includes(m.categories[0]) && !v.lbKey) {
-          // testo senza classifica: file (+ mmproj) + 1,5 GB, segnato come stima
+          // testo senza classifica: file (+ mmproj) + 1,5 GB (contesto 8k), in agents + 3 GB (contesto 32k per
+          // l'uso da agente); segnato come stima
           const extra = (v.extraFiles || []).reduce((s, x) => s + x.gb, 0);
+          const headroom = m.categories[0] === 'agents' ? 3.0 : 1.5;
           expect(v.estimate).toBe(true);
-          expect(Math.abs(v.minVramGb - (v.fileGb + extra + 1.5))).toBeLessThanOrEqual(0.051); // arrotondato a 0,1
+          expect(Math.abs(v.minVramGb - (v.fileGb + extra + headroom))).toBeLessThanOrEqual(0.051); // arrotondato a 0,1
+          expect(Math.abs(v.minUnifiedGb - (v.fileGb + extra + headroom))).toBeLessThanOrEqual(0.051);
         }
       }
     }

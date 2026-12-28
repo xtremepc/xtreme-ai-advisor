@@ -9,8 +9,8 @@ const CATS = [
   { id: 'agents', name: { it: 'a', en: 'a' }, text: true },
   { id: 'chat', name: { it: 'c', en: 'c' }, text: true },
   { id: 'vision', name: { it: 'v', en: 'v' }, text: true },
-  { id: 'image', name: { it: 'i', en: 'i' }, text: false },
-  { id: 'video', name: { it: 'vd', en: 'vd' }, text: false },
+  { id: 'image', name: { it: 'i', en: 'i' }, text: false, needsGpu: true },
+  { id: 'video', name: { it: 'vd', en: 'vd' }, text: false, needsGpu: true },
   { id: 'stt', name: { it: 'st', en: 'st' }, text: false },
   { id: 'tts', name: { it: 'ts', en: 'ts' }, text: false },
 ];
@@ -29,6 +29,7 @@ const CATALOG = {
     model('img-flux', ['image'], [variant('fp8', 12, 14, 90)]),
     model('vid-big', ['video'], [variant('fp8', 20, 24, 80)]),
     model('voice-tts', ['tts'], [variant('fp16', 1, 2, 60)]),
+    model('voice-stt', ['stt'], [variant('fp16', 1.5, 2.5, 65)]),
     model('unscored', ['chat'], [variant('Q4', 1, 1, null)]),
   ],
 };
@@ -258,9 +259,9 @@ describe('Review Focus con profili completi', () => {
     expect(r.chat.best).toMatchObject({ model: { id: 'small-chat' }, fit: 'ok' });
     expect(r.agents.best).toMatchObject({ model: { id: 'small-chat' }, scoreKind: 'catalog' });
     expect(r.vision).toMatchObject({ best: null, reason: 'none' });
-    expect(r.video).toMatchObject({ best: null, reason: 'none' });
+    expect(r.video).toMatchObject({ best: null, reason: 'noGpu' });
     expect(r.video.all.length).toBeGreaterThan(0);
-    expect(r.image).toMatchObject({ best: null, reason: 'none' }); // 8 GB per l'immagine > 4
+    expect(r.image).toMatchObject({ best: null, reason: 'noGpu' });
     expect(r.tts.best).toMatchObject({ model: { id: 'voice-tts' } });
   });
   it('5: Mac con 8 GB → budget ≈ 3,3 GB, oltre non «Ci sta»', () => {
@@ -280,6 +281,36 @@ describe('Review Focus con profili completi', () => {
       }
     }
     expect(r.tts.best).toMatchObject({ model: { id: 'voice-tts' } }); // serve 3 ≤ 3,33
+  });
+});
+
+describe('immagini e video senza scheda grafica', () => {
+  const igpu = pc({ ramGb: 32, gpus: [{ vendor: 'intel', model: 'Intel Iris Xe', vramGb: null, dedicated: false, source: null }] });
+  it('iGPU con 32 GB: immagini e video «nessun adatto» col motivo della scheda; voce consigliata', () => {
+    const r = run(igpu); // budget 16 GB: img-flux (14) e img-sd (8) ci starebbero per memoria
+    for (const id of ['image', 'video']) {
+      expect(r[id]).toMatchObject({ best: null, alternatives: [], reason: 'noGpu' });
+      expect(r[id].all.length).toBeGreaterThan(0);
+      expect(r[id].all.every((p) => p.fit === 'no')).toBe(true);
+    }
+    expect(r.stt).toMatchObject({ reason: 'ok', best: { model: { id: 'voice-stt' }, fit: 'ok' } });
+    expect(r.tts).toMatchObject({ reason: 'ok', best: { model: { id: 'voice-tts' }, fit: 'ok' } });
+    expect(r.chat.best).not.toBeNull();
+  });
+  it('scheda dedicata o Apple Silicon: immagini consigliate', () => {
+    expect(run(nv(16)).image).toMatchObject({ reason: 'ok', best: { model: { id: 'img-flux' } } });
+    const mac = pc({ os: { platform: 'darwin' }, ramGb: 32, apple: { silicon: true, unifiedGb: 32 } });
+    expect(run(mac).image).toMatchObject({ reason: 'ok', best: { fit: 'ok' } });
+  });
+  it('catalogo incluso: immagini e video hanno needsGpu, voce no', () => {
+    const real = require('../../data/catalogo.json');
+    const flag = Object.fromEntries(real.categories.map((c) => [c.id, c.needsGpu === true]));
+    expect(flag).toMatchObject({ image: true, video: true, stt: false, tts: false, chat: false });
+    const r = run(igpu, { lb: [], catalog: real });
+    expect(r.image.reason).toBe('noGpu');
+    expect(r.video.reason).toBe('noGpu');
+    expect(r.stt.best).not.toBeNull();
+    expect(r.tts.best).not.toBeNull();
   });
 });
 
@@ -334,8 +365,10 @@ describe('catalogo incluso su PC veri', () => {
     const r = go(pc({ ramGb: 8, gpus: [{ vendor: 'intel', model: 'UHD', vramGb: null, dedicated: false, source: null }] }));
     expect(pick(r.chat.best)).toBe('Granite 4.2 3B Q4_K_M');
   });
-  it('RTX 4070 (12 GB): Qwen3.5 9B Q8_0 in agents', () => {
-    expect(pick(go(nv(12)).agents.best)).toBe('Qwen3.5 9B Q8_0');
+  it('RTX 4070 (12 GB): Qwen3.5 9B Q4_K_M in agents (Q8_0 col contesto da agente chiede 12,5 GB)', () => {
+    const r = go(nv(12));
+    expect(pick(r.agents.best)).toBe('Qwen3.5 9B Q4_K_M');
+    expect(r.agents.all.find((p) => p.model.name === 'Qwen3.5 9B').variant.minVramGb).toBe(8.7);
   });
   it('Mac 36 GB: Gemma 4 31B UD-Q4_K_XL in chat; agents con tre modelli di base diversi e senza NVFP4', () => {
     const r = go(mac(36));

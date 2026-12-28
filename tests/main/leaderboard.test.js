@@ -17,18 +17,26 @@ const server = (over = {}) => vi.fn(async (url) => {
 });
 
 describe('loadLeaderboard', () => {
-  it('scarta la riga API e quella senza file_gb; tiene la più alta per stesso base_model+quant', async () => {
+  it('scarta la riga API e quella senza file_gb; per lo stesso file (repo + base_model + quant) tiene la più alta', async () => {
     const out = await loadLeaderboard({ fetch: server(), store: memStore(), now: 1000 });
     expect(out.fetchedAt).toBe(1000);
     const models = out.rows.map((r) => r.model);
     expect(models).not.toContain('Qwen4 FP8 (API, xhigh)');
     expect(models).not.toContain('Qwen4 NVFP4 (vLLM, high)');
-    // Qwen4-35B-A3B UD-Q4_K_XL: due righe (59.2 e 59.3) → resta la 59.3
+    // Qwen4-35B-A3B UD-Q4_K_XL: due repository (unsloth e SC117) restano distinti; il file di unsloth ha due
+    // righe (harness diversi, 59.2 e 59.25) → resta la 59.25.
     const q4 = out.rows.filter((r) => r.baseModel === 'Qwen4-35B-A3B' && r.quant === 'UD-Q4_K_XL');
-    expect(q4).toHaveLength(1);
-    expect(q4[0]).toMatchObject({ key: 'ablit-q4', index: 59.3 });
-    expect(out.rows).toHaveLength(3);
+    expect(q4.map((r) => [r.key, r.index])).toEqual([['ablit-q4', 59.3], ['qwen4-q4-pi', 59.25]]);
+    expect(models).not.toContain('Qwen4 UD-Q4_K_XL (llama.cpp, high)');
+    expect(out.rows).toHaveLength(4);
     expect(models).not.toContain('Qwen4 NoFile Q4_K_M (llama.cpp, high)'); // file_gb null
+  });
+  it('senza org/family si distingue per model', async () => {
+    const results = fx('results');
+    for (const r of results.rows) { delete r.org; delete r.family; }
+    const out = await loadLeaderboard({ fetch: server({ results }), store: memStore(), now: 1 });
+    const keys = out.rows.filter((r) => r.quant === 'UD-Q4_K_XL' && r.baseModel === 'Qwen4-35B-A3B').map((r) => r.key).sort();
+    expect(keys).toEqual(['ablit-q4', 'qwen4-q4', 'qwen4-q4-pi']);
   });
   it('forma delle righe e tokS da speed.json per key', async () => {
     const out = await loadLeaderboard({ fetch: server(), store: memStore(), now: 1 });
@@ -65,9 +73,9 @@ describe('loadLeaderboard', () => {
     for (const r of results.rows) delete r.min_vram_gb;
     const out = await loadLeaderboard({ fetch: server({ results }), store, now: 7 * HOUR });
     expect(out).toMatchObject({ stale: true, fetchedAt: 0 });
-    expect(out.rows).toHaveLength(3);
+    expect(out.rows).toHaveLength(4);
     expect(store.data.leaderboardCache.fetchedAt).toBe(0);
-    expect(cachedLeaderboard(store).rows).toHaveLength(3);
+    expect(cachedLeaderboard(store).rows).toHaveLength(4);
   });
   it('HTML, JSON troncato o righe mancanti → null', async () => {
     expect(await loadLeaderboard({ fetch: server({ index: '<html>no</html>' }), store: memStore(), now: 1 })).toBeNull();
@@ -85,7 +93,7 @@ describe('loadLeaderboard', () => {
     expect(fetch).toHaveBeenCalledTimes(3);
     const again = await loadLeaderboard({ fetch, store, now: 6 * HOUR - 1 });
     expect(fetch).toHaveBeenCalledTimes(3);
-    expect(again.rows).toHaveLength(3);
+    expect(again.rows).toHaveLength(4);
     await loadLeaderboard({ fetch, store, now: 6 * HOUR });
     expect(fetch).toHaveBeenCalledTimes(6);
   });
@@ -110,7 +118,7 @@ describe('loadLeaderboard', () => {
     const down = vi.fn(async () => { throw new Error('offline'); });
     const out = await loadLeaderboard({ fetch: down, store, now: 7 * HOUR });
     expect(out).toMatchObject({ stale: true, fetchedAt: 0 });
-    expect(out.rows).toHaveLength(3);
+    expect(out.rows).toHaveLength(4);
     expect(await loadLeaderboard({ fetch: down, store: memStore(), now: 7 * HOUR })).toBeNull();
   });
   it('dopo un errore niente nuove richieste per 30 minuti', async () => {

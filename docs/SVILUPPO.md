@@ -28,7 +28,9 @@ l'app ha una firma ad hoc e al primo avvio va sbloccata da Impostazioni di Siste
 
 Altri comandi: `npm start` (avvio in sviluppo), `npm test` (test unitari), `npm run test:e2e` (test di fumo con dati
 finti, `XA_FAKE_DATA=1`), `npm run icon` (rigenera `build/icon.png`), `npm run schermate` (rigenera le immagini in
-`docs/schermate/`, italiano e inglese, 1100×720 e 1440×900; per l'inglese `node scripts/schermate.mjs en`).
+`docs/schermate/`, italiano e inglese, 1100×720 e 1440×900; per l'inglese `node scripts/schermate.mjs en`). Le
+schermate usano `XA_SCREENSHOT=1`: un PC d'esempio con il catalogo vero incluso e nessuna rete. `XA_FAKE_DATA` e
+`XA_SCREENSHOT` valgono solo nell'app non impacchettata.
 
 ## Aggiornare il catalogo dei modelli
 

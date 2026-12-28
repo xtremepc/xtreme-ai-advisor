@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "categories": [
     {
       "id": "agents",
@@ -32,7 +32,8 @@
         "it": "Creazione immagini",
         "en": "Image creation"
       },
-      "text": false
+      "text": false,
+      "needsGpu": true
     },
     {
       "id": "video",
@@ -40,7 +41,8 @@
         "it": "Creazione video",
         "en": "Video creation"
       },
-      "text": false
+      "text": false,
+      "needsGpu": true
     },
     {
       "id": "stt",
@@ -1138,8 +1140,8 @@
           "quant": "Q4_K_M",
           "file": "Qwen3.5-9B-Q4_K_M.gguf",
           "fileGb": 5.68,
-          "minVramGb": 7.2,
-          "minUnifiedGb": 7.2,
+          "minVramGb": 8.7,
+          "minUnifiedGb": 8.7,
           "score": 66.1,
           "estimate": true,
           "lbKey": null
@@ -1148,8 +1150,8 @@
           "quant": "Q8_0",
           "file": "Qwen3.5-9B-Q8_0.gguf",
           "fileGb": 9.53,
-          "minVramGb": 11.0,
-          "minUnifiedGb": 11.0,
+          "minVramGb": 12.5,
+          "minUnifiedGb": 12.5,
           "score": 66.1,
           "estimate": true,
           "lbKey": null
@@ -1184,8 +1186,8 @@
           "quant": "Q4_K_M",
           "file": "Qwen3.5-4B-Q4_K_M.gguf",
           "fileGb": 2.74,
-          "minVramGb": 4.2,
-          "minUnifiedGb": 4.2,
+          "minVramGb": 5.7,
+          "minUnifiedGb": 5.7,
           "score": 50.3,
           "estimate": true,
           "lbKey": null
@@ -1194,8 +1196,8 @@
           "quant": "Q8_0",
           "file": "Qwen3.5-4B-Q8_0.gguf",
           "fileGb": 4.48,
-          "minVramGb": 6.0,
-          "minUnifiedGb": 6.0,
+          "minVramGb": 7.5,
+          "minUnifiedGb": 7.5,
           "score": 50.3,
           "estimate": true,
           "lbKey": null
@@ -1230,8 +1232,8 @@
           "quant": "Q4_K_M",
           "file": "Qwen3.5-2B-Q4_K_M.gguf",
           "fileGb": 1.28,
-          "minVramGb": 2.8,
-          "minUnifiedGb": 2.8,
+          "minVramGb": 4.3,
+          "minUnifiedGb": 4.3,
           "score": 43.6,
           "estimate": true,
           "lbKey": null
@@ -1240,8 +1242,8 @@
           "quant": "Q8_0",
           "file": "Qwen3.5-2B-Q8_0.gguf",
           "fileGb": 2.01,
-          "minVramGb": 3.5,
-          "minUnifiedGb": 3.5,
+          "minVramGb": 5.0,
+          "minUnifiedGb": 5.0,
           "score": 43.6,
           "estimate": true,
           "lbKey": null

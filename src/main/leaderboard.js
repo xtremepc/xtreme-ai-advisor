@@ -21,7 +21,13 @@ function schemaOk(index, results, speed) {
 
 // Unisce i tre file: results → index per nome del modello (in index.json il nome della riga di results è
 // `deepswe_model`, con l'harness tra parentesi; `model` se manca); solo llama.cpp con memoria numerica;
-// per lo stesso file (base_model + quant) resta la riga con `index` più alto.
+// per lo stesso file resta la riga con `index` più alto. Lo stesso file = stesso repository (org + family della
+// riga) + base_model + quant: repository diversi con la stessa quantizzazione (QUASAR, ThinkingCap, Swift…)
+// restano righe distinte. Senza org/family si distingue per `model`.
+const fileId = (r) => (isText(r.org) && isText(r.family)
+  ? `${r.org}\u0000${r.family}\u0000${r.base_model}\u0000${r.quant}`
+  : `model\u0000${r.model}`);
+
 function buildRows(index, results, speed) {
   const byModel = new Map();
   for (const r of index) {
@@ -38,7 +44,7 @@ function buildRows(index, results, speed) {
     if (!r || r.engine !== 'llama.cpp' || !isText(r.model) || !isText(r.base_model) || !isText(r.quant) || !MEMORY_FIELDS.every((f) => isNum(r[f]))) continue;
     const ix = byModel.get(r.model);
     if (!ix) continue;
-    const id = `${r.base_model}\u0000${r.quant}`;
+    const id = fileId(r);
     if (best.has(id) && best.get(id).index >= ix.index) continue;
     best.set(id, {
       key: ix.key,

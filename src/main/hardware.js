@@ -120,8 +120,10 @@ async function detectHardware({
     }
     if (vramGb === null && vendor !== 'apple') {
       const v = mibToGb(c.vram);
-      // Le schede dedicate con 4 GB o meno da si sono quasi sempre il limite a 32 bit di WMI: non è un dato vero.
-      if (v !== null && !(dedicated && v <= 4.1)) { vramGb = v; source = 'si'; }
+      // Su Windows le schede dedicate con 4 GB o meno da si sono quasi sempre il limite a 32 bit di WMI:
+      // non è un dato vero. Sugli altri sistemi systeminformation legge il valore giusto.
+      const wmiCap = platform === 'win32' && dedicated && v !== null && v <= 4.1;
+      if (v !== null && !wmiCap) { vramGb = v; source = 'si'; }
     }
     gpus.push({ vendor, model: model || '', vramGb, dedicated, source });
   }

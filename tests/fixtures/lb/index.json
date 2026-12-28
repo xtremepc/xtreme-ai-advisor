@@ -9,6 +9,14 @@
       "status": "official"
     },
     {
+      "key": "qwen4-q4-pi",
+      "model": "Qwen4 UD-Q4_K_XL (llama.cpp, high, Pi)",
+      "base_model": "Qwen4-35B-A3B",
+      "index": 59.25,
+      "rank": 54,
+      "status": "official"
+    },
+    {
       "key": "ablit-q4",
       "model": "Qwen4 Abliterated UD-Q4_K_XL (llama.cpp, high)",
       "base_model": "Qwen4-35B-A3B",

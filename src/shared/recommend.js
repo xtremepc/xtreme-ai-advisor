@@ -109,7 +109,9 @@ function pool(allPicks, fit, split) {
 // riga sparita), quello copiato nel catalogo per la stessa lbKey. Stessa scala: non si mescola con gli altri punteggi.
 const lbScore = (c) => (isNum(c.lbIndex) ? c.lbIndex : (c.variant.lbKey && isNum(c.catalogScore) ? c.catalogScore : null));
 
-// -> {[categoryId]: {best, alternatives (max 2), all, reason: 'ok'|'slowOnly'|'none'}}
+// -> {[categoryId]: {best, alternatives (max 2), all, reason: 'ok'|'slowOnly'|'none'|'noGpu'}}
+// Categorie con `needsGpu` (immagini, video) e budget di sola RAM (nessuna scheda dedicata né Apple Silicon):
+// ogni variante è «Non adatto» e il motivo è 'noGpu'.
 // Pick = {model, variant, fit, score, scoreKind, diskOk}. Varianti senza punteggio non entrano mai.
 // opts.categories (elenco del catalogo, con `text`) dà anche le categorie senza candidati.
 function recommend(candidates, budget, { diskFreeGb = null, categories = null } = {}) {
@@ -118,6 +120,7 @@ function recommend(candidates, budget, { diskFreeGb = null, categories = null } 
   const result = {};
   for (const cat of cats) {
     const split = cat.id === 'agents';
+    const noGpu = !!(cat.needsGpu && budget && budget.kind === 'ram');
     // In `agents` un modello con almeno una variante abbinata alla classifica si rappresenta solo con quelle:
     // le sue varianti solo-catalogo si ignorano (un modello, una variante, una scala in tutte e tre le liste).
     const matched = new Set(split
@@ -132,7 +135,7 @@ function recommend(candidates, budget, { diskFreeGb = null, categories = null } 
       const score = useLb ? lbScore(c) : c.catalogScore;
       if (!isNum(score)) continue;
       picks.push({
-        model: c.model, variant: c.variant, fit: fitVariant(c.variant, budget, { text: !!cat.text }),
+        model: c.model, variant: c.variant, fit: noGpu ? 'no' : fitVariant(c.variant, budget, { text: !!cat.text }),
         score, scoreKind: useLb ? 'leaderboard' : 'catalog',
         diskOk: isNum(diskFreeGb) && isNum(c.variant.fileGb) ? c.variant.fileGb <= diskFreeGb : null,
         lbRank: c.lbRank, tokS: c.tokS,
@@ -141,7 +144,7 @@ function recommend(candidates, budget, { diskFreeGb = null, categories = null } 
     let chosen = pool(picks, 'ok', split);
     let reason = 'ok';
     if (!chosen.length) { chosen = pool(picks, 'slow', split); reason = 'slowOnly'; }
-    if (!chosen.length) reason = 'none';
+    if (!chosen.length) reason = noGpu ? 'noGpu' : 'none';
     result[cat.id] = {
       best: chosen[0] || null,
       alternatives: chosen.slice(1, 3),

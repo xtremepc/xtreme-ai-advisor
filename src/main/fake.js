@@ -1,4 +1,4 @@
-// Dati finti fissi (XA_FAKE_DATA=1) per la prova automatica e le schermate: nessun comando di sistema e
+// Dati finti fissi (XA_FAKE_DATA=1) per la prova automatica: nessun comando di sistema e
 // nessuna rete. I consigli escono dalla pipeline vera (catalogo finto + classifica finta).
 // Nomi volutamente generici («Modello di prova …»): non sono modelli veri.
 const { createAdvisor } = require('./advisor');
@@ -43,8 +43,8 @@ const CATALOG = {
     { id: 'agents', name: { it: 'Agenti e codice', en: 'Agents and coding' }, text: true },
     { id: 'chat', name: { it: 'Chat e scrittura', en: 'Chat and writing' }, text: true },
     { id: 'vision', name: { it: 'Visione', en: 'Vision' }, text: true },
-    { id: 'image', name: { it: 'Creazione immagini', en: 'Image creation' }, text: false },
-    { id: 'video', name: { it: 'Creazione video', en: 'Video creation' }, text: false },
+    { id: 'image', name: { it: 'Creazione immagini', en: 'Image creation' }, text: false, needsGpu: true },
+    { id: 'video', name: { it: 'Creazione video', en: 'Video creation' }, text: false, needsGpu: true },
     { id: 'stt', name: { it: 'Trascrizione vocale', en: 'Speech to text' }, text: false },
     { id: 'tts', name: { it: 'Sintesi vocale', en: 'Text to speech' }, text: false },
   ],
@@ -140,4 +140,23 @@ function createFake() {
   return { getProfile: advisor.getProfile, getData: withFake(advisor.getData), refresh: withFake(advisor.refresh) };
 }
 
-module.exports = { createFake, PROFILE, LB_ROWS, CATALOG };
+// Modalità schermate (XA_SCREENSHOT=1, solo app non impacchettata): il PC d'esempio qui sopra con il catalogo
+// VERO incluso nell'app, senza classifica né statistiche (nessuna rete): le schermate mostrano modelli veri.
+// Lo stato si presenta come quello di tutti i giorni (catalogo dal sito, che è la stessa copia inclusa).
+function createScreenshotSources({ bundledPath }) {
+  const fs = require('node:fs');
+  return createAdvisor({
+    detect: async () => structuredClone(PROFILE),
+    loaders: {
+      catalog: async () => {
+        const r = validateCatalog(JSON.parse(fs.readFileSync(bundledPath, 'utf8')));
+        if (!r.ok) throw new Error(`catalogo incluso non valido: ${r.errors.join('; ')}`);
+        return { catalog: r.catalog, source: 'remote', updated: r.catalog.updated };
+      },
+      leaderboard: async () => null,
+      hfStats: async () => new Map(),
+    },
+  });
+}
+
+module.exports = { createFake, createScreenshotSources, PROFILE, LB_ROWS, CATALOG };

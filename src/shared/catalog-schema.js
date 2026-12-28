@@ -20,6 +20,11 @@ function checkVariant(v, p, errors) {
   if (!isNumOrNull(v.score)) errors.push(`${p}.score: non è un numero`);
   if (typeof v.estimate !== 'boolean') errors.push(`${p}.estimate: non è vero/falso`);
   if (!(v.lbKey === null || isStr(v.lbKey))) errors.push(`${p}.lbKey: non è testo`);
+  // File accessori (facoltativi): nomi, oppure {file, gb} con gb numero o assente.
+  if (v.extraFiles !== undefined) {
+    const okExtra = (x) => isStr(x) || (isObj(x) && isStr(x.file) && (x.gb === undefined || isNumOrNull(x.gb)));
+    if (!Array.isArray(v.extraFiles) || !v.extraFiles.every(okExtra)) errors.push(`${p}.extraFiles: non è un elenco di file`);
+  }
 }
 
 function checkModel(m, p, errors) {
@@ -63,6 +68,7 @@ function validateCatalog(json) {
       if (!CATEGORY_IDS.includes(c.id)) errors.push(`${p}.id: categoria sconosciuta «${c.id}»`);
       if (!isBilingual(c.name)) errors.push(`${p}.name: mancano it/en`);
       if (typeof c.text !== 'boolean') errors.push(`${p}.text: non è vero/falso`);
+      if (c.needsGpu !== undefined && typeof c.needsGpu !== 'boolean') errors.push(`${p}.needsGpu: non è vero/falso`);
     });
   }
   if (!Array.isArray(json.models)) {

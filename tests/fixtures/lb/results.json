@@ -2,6 +2,19 @@
   "rows": [
     {
       "model": "Qwen4 UD-Q4_K_XL (llama.cpp, high)",
+      "org": "unsloth",
+      "family": "Qwen4-35B-A3B",
+      "base_model": "Qwen4-35B-A3B",
+      "quant": "UD-Q4_K_XL",
+      "engine": "llama.cpp",
+      "file_gb": 36.24,
+      "min_vram_gb": 31.6,
+      "min_unified_gb": 43.4
+    },
+    {
+      "model": "Qwen4 UD-Q4_K_XL (llama.cpp, high, Pi)",
+      "org": "unsloth",
+      "family": "Qwen4-35B-A3B",
       "base_model": "Qwen4-35B-A3B",
       "quant": "UD-Q4_K_XL",
       "engine": "llama.cpp",
@@ -11,6 +24,8 @@
     },
     {
       "model": "Qwen4 Abliterated UD-Q4_K_XL (llama.cpp, high)",
+      "org": "SC117",
+      "family": "Abliterated Qwen4",
       "base_model": "Qwen4-35B-A3B",
       "quant": "UD-Q4_K_XL",
       "engine": "llama.cpp",
@@ -20,6 +35,8 @@
     },
     {
       "model": "Qwen4 UD-Q2_K_XL (llama.cpp, high)",
+      "org": "unsloth",
+      "family": "Qwen4-35B-A3B",
       "base_model": "Qwen4-35B-A3B",
       "quant": "UD-Q2_K_XL",
       "engine": "llama.cpp",
@@ -29,6 +46,8 @@
     },
     {
       "model": "Inkling 2 Mini UD-Q4_K_XL (llama.cpp, high)",
+      "org": "unsloth",
+      "family": "Inkling 2 Mini",
       "base_model": "Inkling 2 Mini",
       "quant": "UD-Q4_K_XL",
       "engine": "llama.cpp",
@@ -38,6 +57,8 @@
     },
     {
       "model": "Qwen4 FP8 (API, xhigh)",
+      "org": "Qwen",
+      "family": "Qwen4-35B-A3B",
       "base_model": "Qwen4-35B-A3B",
       "quant": "FP8",
       "engine": "API",
@@ -47,6 +68,8 @@
     },
     {
       "model": "Qwen4 NVFP4 (vLLM, high)",
+      "org": "unsloth",
+      "family": "Qwen4-35B-A3B",
       "base_model": "Qwen4-35B-A3B",
       "quant": "NVFP4",
       "engine": "vLLM",
@@ -56,6 +79,8 @@
     },
     {
       "model": "Qwen4 NoFile Q4_K_M (llama.cpp, high)",
+      "org": "unsloth",
+      "family": "Qwen4-35B-A3B",
       "base_model": "Qwen4-35B-A3B",
       "quant": "Q4_K_M",
       "engine": "llama.cpp",

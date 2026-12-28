@@ -149,6 +149,13 @@ describe('detectHardware, casi limite', () => {
     expect(p.gpus[0]).toMatchObject({ vramGb: null, source: null });
     expect(p.notes).toContain('hw.vramUnknown');
   });
+
+  it('fuori da Windows una dedicata a 4 GB da si è un dato vero', async () => {
+    const g = { controllers: [{ vendor: 'AMD', model: 'AMD Radeon Pro 560X', vram: 4096 }] };
+    const p = await detectHardware({ si: makeSi({ graphics: g }), run: makeRun(), platform: 'darwin', arch: 'x64' });
+    expect(p.gpus[0]).toMatchObject({ dedicated: true, vramGb: 4, source: 'si' });
+    expect(p.notes).not.toContain('hw.vramUnknown');
+  });
 });
 
 describe('run', () => {

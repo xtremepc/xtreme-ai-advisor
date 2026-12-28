@@ -72,8 +72,10 @@ classifica, anche quando la classifica non risponde: vale l'indice copiato nel c
 
 - **agents con `lbKey`**: `min_vram_gb` e `min_unified_gb` della classifica, come pubblicati (`estimate: false`),
   anche quando sembrano strani (Nanbeige4.3-3B: 51–53 GB con file da 2,8–4,4 GB).
-- **testo senza classifica** (chat, vision, modelli piccoli di agents): `fileGb + 1,5` (contesto 8k), arrotondato a
-  0,1; per vision si aggiunge il file `mmproj` (proiettore delle immagini) dello stesso repository; `estimate: true`.
+- **testo senza classifica** (chat, vision): `fileGb + 1,5` (contesto 8k), arrotondato a 0,1; per vision si
+  aggiunge il file `mmproj` (proiettore delle immagini) dello stesso repository; `estimate: true`.
+- **modelli piccoli di agents senza classifica** (Qwen3.5 9B, 4B, 2B): `fileGb + 3,0` (contesto 32k, quello che
+  serve a un agente con strumenti e file lunghi), arrotondato a 0,1; `estimate: true`.
 - **image, video, stt, tts**: valore pubblicato se c'è, altrimenti `fileGb × 1,2 + 1` con `estimate: true`. Valori
   pubblicati: MiniMax-H3-Image GGUF, picco di VRAM a 1024×1024 dalla scheda `unsloth/MiniMax-H3-Image-GGUF`
   (Q2_K 9,4 GiB, UD-Q4_K_XL 14,8 GiB, Q8_0 23,0 GiB; sono GiB, come la VRAM letta dall'app); Voxtral-4B-TTS-2603
@@ -82,6 +84,9 @@ classifica, anche quando la classifica non risponde: vale l'indice copiato nel c
   del modello lo dice). Per MiniMax-H3-Image la scheda dice che il text encoder gira prima e può stare in RAM
   (`--offload-to-cpu`).
 
+- Le categorie image e video hanno `needsGpu: true`: senza scheda dedicata e senza Apple Silicon (memoria di sola
+  RAM) l'app non le consiglia e spiega che serve una scheda grafica. stt e tts restano possibili sulla RAM.
+
 ## App indicate (`apps`)
 
 - GGUF di testo e visione: LM Studio, Unsloth Studio. Strata non si elenca.
@@ -89,6 +94,9 @@ classifica, anche quando la classifica non risponde: vale l'indice copiato nel c
   LTX-2.5, LTX-2.3); Unsloth Studio dove la scheda lo cita (MiniMax-H3-Image, LTX-2.5); Draw Things dove esiste il
   repository ufficiale `drawthingsai/<modello>` (flux-3-image-klein, Qwen-Image-2.1, MiniMax-H3-Image; verificato
   con l'API il 28/12/2026).
+- Draw Things esiste solo per Mac (e iPhone/iPad): fuori dal Mac la scheda del modello lo scrive accanto al nome,
+  «Draw Things (solo Mac)». Per flux-3-image-klein e Qwen-Image-2.1 le schede GGUF di unsloth non citano ComfyUI
+  (controllato il 29/12/2026): ComfyUI non si aggiunge finché la scheda non lo documenta.
 - Voce (stt, tts): `apps` vuoto, perché nessuna app per l'utente finale è documentata per questi modelli (l'app
   allora non mostra la riga). Le schede ufficiali indicano solo librerie per sviluppatori: Cohere Transcribe 2.0 e
   Nano (Transformers, vLLM), Qwen3-ASR (Transformers), Parakeet (NVIDIA NeMo, Transformers), Whisper large-v3-turbo

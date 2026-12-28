@@ -24,7 +24,7 @@ Scheda del programma, con descrizione e licenza: [xtremepc.it/download#xtreme-ai
 
 ![Consigli di Xtreme AI Advisor: il modello migliore per ogni uso, con il tuo PC in breve](docs/schermate/advice-1440x900.png)
 
-*Le immagini usano dati di esempio: nomi e punteggi non sono quelli di un computer o di un modello reali.*
+*Le immagini mostrano il catalogo vero dell'app su un PC d'esempio (Intel Core i7, 32 GB di RAM, NVIDIA GeForce RTX 4070 con 12 GB).*
 
 ## Funzionalità
 
@@ -33,7 +33,8 @@ Scheda del programma, con descrizione e licenza: [xtremepc.it/download#xtreme-ai
 - Per ogni uso indica **il modello migliore** per il tuo computer e **due alternative**: agenti e codice, chat e scrittura, visione e documenti, creazione di immagini, creazione di video, trascrizione vocale, sintesi vocale.
 - Ogni modello ha un esito chiaro: **Ci sta**, **Funziona, ma più lento** o **Non adatto**, con la memoria che chiede.
 - Se per un uso non c'è nessun modello adatto, lo dice e spiega perché: niente elenchi vuoti.
-- Collegamento diretto alla scheda del modello su Hugging Face, con il nome esatto del file da scaricare, la quantizzazione, la dimensione e lo spazio libero sul disco.
+- Collegamento diretto alla scheda del modello su Hugging Face (da aprire o da copiare), con il nome esatto di ogni file da scaricare (anche i file accessori, come il proiettore `mmproj` dei modelli di visione, e tutte le parti dei file divisi), la quantizzazione, la dimensione e lo spazio libero sul disco.
+- Creazione di immagini e video solo con una scheda grafica dedicata o un Mac con Apple Silicon: senza, l'app lo dice.
 
 ### Tutti i modelli
 - L'elenco completo, per uso, con l'esito di ognuno sul tuo computer.
@@ -44,9 +45,10 @@ Scheda del programma, con descrizione e licenza: [xtremepc.it/download#xtreme-ai
 - I valori che il sistema non fornisce risultano «non disponibili»: mai numeri inventati. Niente da inserire a mano.
 
 ### Impostazioni e informazioni
-- Lingua: come il sistema, italiano o inglese.
-- Informazioni sulla versione, licenza e componenti di terzi.
-- Avviso quando esce una nuova versione, con il link alla pagina del sito.
+- **Lingua:** come il sistema, italiano o inglese.
+- **Dati:** la data dei dati in uso (aggiornati dal sito o, senza rete, il catalogo incluso) e il pulsante **Aggiorna i dati**, che scarica di nuovo il catalogo e la classifica.
+- **Informazioni:** nome e versione dell'app, il pulsante **Leggi la licenza** (con i componenti di terzi) e il copyright.
+- Quando esce una nuova versione, nelle informazioni compare l'avviso con il link per scaricarla da xtremepc.it.
 
 ### Come sceglie
 - Il catalogo dei modelli viene dalle schede pubbliche di Hugging Face; per gli agenti e il codice si usa anche la classifica [OpenEvals Local LLM Leaderboard](https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard), letta in tempo reale.
@@ -59,13 +61,13 @@ Scheda del programma, con descrizione e licenza: [xtremepc.it/download#xtreme-ai
 *Tutti i modelli, con l'esito sul tuo computer.*
 
 ![Scheda di un modello: memoria richiesta, file da scaricare, fonte del punteggio](docs/schermate/model-1440x900.png)
-*La scheda di un modello: memoria richiesta, file da scaricare e fonte del punteggio.*
+*La scheda di un modello: memoria richiesta, file da scaricare (con il file `mmproj` dei modelli di visione) e fonte del punteggio.*
 
 ![Il tuo PC: processore, RAM, scheda video e memoria per i modelli](docs/schermate/pc-1440x900.png)
 *Il tuo PC, come l'app lo ha letto.*
 
-![Impostazioni e informazioni: lingua, versione, componenti di terzi](docs/schermate/settings-1440x900.png)
-*Lingua, versione, licenza e componenti di terzi.*
+![Impostazioni e informazioni: lingua, dati, versione e licenza](docs/schermate/settings-1440x900.png)
+*Lingua, aggiornamento dei dati, versione e licenza.*
 
 ## Requisiti
 
