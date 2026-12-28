@@ -36,6 +36,8 @@ describe('parser', () => {
     expect(c('Intel(R) Arc(TM) A770', 'Intel Corporation')).toEqual({ vendor: 'intel', dedicated: true });
     expect(c('Intel(R) Arc(TM) A770 Graphics', 'Intel Corporation').dedicated).toBe(true);
     expect(c('Intel(R) Arc(TM) B580 Graphics', 'Intel Corporation').dedicated).toBe(true);
+    expect(c('Intel(R) Arc(TM) A370M Graphics', 'Intel Corporation').dedicated).toBe(true);
+    expect(c('Intel(R) Arc(TM) A730M Graphics', 'Intel Corporation').dedicated).toBe(true);
     expect(c('Intel(R) Arc(TM) Graphics', 'Intel Corporation').dedicated).toBe(false);
     expect(c('Intel(R) Arc(TM) 140V GPU', 'Intel Corporation').dedicated).toBe(false);
   });
