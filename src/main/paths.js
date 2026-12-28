@@ -40,7 +40,7 @@ function resolveBundledData({ isPackaged, resourcesPath, appRoot }) {
 // nella cartella temporanea in cui si estrae, che è quella dell'exe), in sviluppo nella cartella del progetto.
 function licenseCandidates({ isPackaged, platform, resourcesPath, execPath, appRoot }) {
   if (!isPackaged) return [path.join(appRoot, 'LICENZA.txt')];
-  const p = platform === 'win32' ? path.win32 : path;
+  const p = platform === 'win32' ? path.win32 : path.posix;
   const both = [p.join(resourcesPath, 'LICENZA.txt'), p.join(p.dirname(execPath), 'LICENZA.txt')];
   return platform === 'win32' ? both.reverse() : both;
 }
