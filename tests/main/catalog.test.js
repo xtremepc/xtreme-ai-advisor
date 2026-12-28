@@ -103,4 +103,10 @@ describe('loadCatalog', () => {
     const r = await loadCatalog({ fetch: reply(big), store: memStore(), bundledPath: bundledFile('2026-12-28') });
     expect(r.source).toBe('bundled');
   });
+  it('remoto più vecchio della cache (ma più nuovo dell\'inclusa) → cache, non sovrascritta', async () => {
+    const store = memStore({ catalogCache: { catalog: catalog('2027-02-01'), fetchedAt: 1 } });
+    const r = await loadCatalog({ fetch: reply(catalog('2027-01-10')), store, bundledPath: bundledFile('2026-12-28') });
+    expect(r).toMatchObject({ source: 'cache', updated: '2027-02-01' });
+    expect(store.data.catalogCache.catalog.updated).toBe('2027-02-01');
+  });
 });

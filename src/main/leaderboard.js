@@ -4,9 +4,12 @@ const BASE = 'https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard/reso
 const MAX_BYTES = 2 * 1024 * 1024;
 const CACHE_KEY = 'leaderboardCache';
 const REFRESH_MS = 6 * 60 * 60 * 1000;
+const RETRY_MS = 30 * 60 * 1000;
+const ATTEMPT_KEY = 'leaderboardAttempt';
 const MEMORY_FIELDS = ['file_gb', 'min_vram_gb', 'min_unified_gb'];
 
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
+const isText = (v) => typeof v === 'string' && v.length > 0;
 const rowsOf = (json) => (json && typeof json === 'object' && Array.isArray(json.rows) ? json.rows : null);
 
 // Schema: tre file con `rows`; results.json deve avere ancora i campi di memoria (altrimenti il formato è cambiato).
@@ -29,7 +32,7 @@ function buildRows(index, results, speed) {
   }
   const best = new Map();
   for (const r of results) {
-    if (!r || r.engine !== 'llama.cpp' || !MEMORY_FIELDS.every((f) => isNum(r[f]))) continue;
+    if (!r || r.engine !== 'llama.cpp' || !isText(r.model) || !isText(r.base_model) || !isText(r.quant) || !MEMORY_FIELDS.every((f) => isNum(r[f]))) continue;
     const ix = byModel.get(r.model);
     if (!ix) continue;
     const id = `${r.base_model}\u0000${r.quant}`;
@@ -50,21 +53,26 @@ function buildRows(index, results, speed) {
   return [...best.values()].sort((a, b) => b.index - a.index);
 }
 
-// -> {rows, fetchedAt} | null. Al massimo una richiesta ogni 6 ore (cache in `store`).
-// Rete o formato non validi → null, senza toccare la cache buona.
+// -> {rows, fetchedAt, stale?} | null. Al massimo una richiesta ogni 6 ore (cache in `store`).
+// Se l'aggiornamento fallisce (rete o formato) si restituisce l'ultima classifica buona con stale: true,
+// senza toccarla; null solo senza cache. Dopo un errore non si riprova per 30 minuti.
 async function loadLeaderboard({ fetch, store, now = Date.now() }) {
-  const cached = store.get(CACHE_KEY);
-  if (cached && Array.isArray(cached.rows) && isNum(cached.fetchedAt)
-      && cached.fetchedAt <= now && now - cached.fetchedAt < REFRESH_MS) {
-    return cached;
-  }
+  const cached = cachedLeaderboard(store);
+  if (cached && cached.fetchedAt <= now && now - cached.fetchedAt < REFRESH_MS) return cached;
+  const stale = () => (cached ? { ...cached, stale: true } : null);
+  const failedAt = store.get(ATTEMPT_KEY);
+  if (isNum(failedAt) && failedAt <= now && now - failedAt < RETRY_MS) return stale();
+
   const get = (name) => fetchJson(`${BASE}/${name}.json`, { maxBytes: MAX_BYTES, fetch });
   const [index, results, speed] = (await Promise.all([get('index'), get('results'), get('speed')])).map(rowsOf);
-  if (!schemaOk(index, results, speed)) return null;
-  const rows = buildRows(index, results, speed);
-  if (rows.length === 0) return null;
+  const rows = schemaOk(index, results, speed) ? buildRows(index, results, speed) : [];
+  if (rows.length === 0) {
+    store.set(ATTEMPT_KEY, now);
+    return stale();
+  }
   const out = { rows, fetchedAt: now };
   store.set(CACHE_KEY, out);
+  store.set(ATTEMPT_KEY, null);
   return out;
 }
 

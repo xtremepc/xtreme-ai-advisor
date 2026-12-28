@@ -64,4 +64,9 @@ describe('fetchJson: origine', () => {
     const f = vi.fn(async () => ({ ok: true, status: 200, url: 'https://evil.example/x.json', text: async () => '{"a":1}' }));
     expect(await fetchJson('https://huggingface.co/x.json', { maxBytes: 100, fetch: f })).toBeNull();
   });
+  it('redirect interno a huggingface.co (resolve-cache) → accettato', async () => {
+    const { fetchJson } = await import('../../src/main/fetchjson.js');
+    const f = vi.fn(async () => ({ ok: true, status: 200, url: 'https://huggingface.co/api/resolve-cache/spaces/x/y/index.json', text: async () => '{"a":1}' }));
+    expect(await fetchJson('https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard/resolve/main/index.json', { maxBytes: 100, fetch: f })).toEqual({ a: 1 });
+  });
 });

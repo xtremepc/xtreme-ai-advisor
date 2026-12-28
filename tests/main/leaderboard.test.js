@@ -28,13 +28,14 @@ describe('loadLeaderboard', () => {
     expect(q4).toHaveLength(1);
     expect(q4[0]).toMatchObject({ key: 'ablit-q4', index: 59.3 });
     expect(out.rows).toHaveLength(3);
+    expect(models).not.toContain('Qwen4 NoFile Q4_K_M (llama.cpp, high)'); // file_gb null
   });
   it('forma delle righe e tokS da speed.json per key', async () => {
     const out = await loadLeaderboard({ fetch: server(), store: memStore(), now: 1 });
     const ink = out.rows.find((r) => r.key === 'inkling-q4');
     expect(ink).toEqual({
       key: 'inkling-q4', model: 'Inkling 2 Mini UD-Q4_K_XL (llama.cpp, high)', baseModel: 'Inkling 2 Mini', quant: 'UD-Q4_K_XL',
-      fileGb: 17.63, minVramGb: 23, minUnifiedGb: 23.5, index: 45.6, rank: ink.rank, tokS: 37.1,
+      fileGb: 17.63, minVramGb: 23, minUnifiedGb: 23.5, index: 45.6, rank: 75, tokS: 37.1,
     });
     expect(out.rows.find((r) => r.key === 'qwen4-q2').tokS).toBe(85.1);
   });
@@ -48,13 +49,14 @@ describe('loadLeaderboard', () => {
     const out = await loadLeaderboard({ fetch: server({ index }), store: memStore(), now: 1 });
     expect(out.rows.map((r) => r.key)).not.toContain('qwen4-q2');
   });
-  it('results.json senza il campo min_vram_gb → null e cache buona intatta', async () => {
+  it('results.json senza il campo min_vram_gb → cache buona (stale) e intatta', async () => {
     const store = memStore();
     await loadLeaderboard({ fetch: server(), store, now: 0 });
     const results = fx('results');
     for (const r of results.rows) delete r.min_vram_gb;
     const out = await loadLeaderboard({ fetch: server({ results }), store, now: 7 * HOUR });
-    expect(out).toBeNull();
+    expect(out).toMatchObject({ stale: true, fetchedAt: 0 });
+    expect(out.rows).toHaveLength(3);
     expect(store.data.leaderboardCache.fetchedAt).toBe(0);
     expect(cachedLeaderboard(store).rows).toHaveLength(3);
   });
@@ -84,5 +86,36 @@ describe('loadLeaderboard', () => {
     expect(fetch.mock.calls.map((c) => c[0]).sort()).toEqual(['index', 'results', 'speed'].map(
       (n) => `https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard/resolve/main/${n}.json`,
     ));
+  });
+  it('base_model rinominato → righe scartate, schema non valido → null senza cache', async () => {
+    const results = fx('results');
+    for (const r of results.rows) { r.baseModel = r.base_model; delete r.base_model; }
+    expect(await loadLeaderboard({ fetch: server({ results }), store: memStore(), now: 1 })).toBeNull();
+    const quantless = fx('results');
+    for (const r of quantless.rows) delete r.quant;
+    expect(await loadLeaderboard({ fetch: server({ results: quantless }), store: memStore(), now: 1 })).toBeNull();
+  });
+  it('errore con cache buona → righe in cache con stale: true; senza cache → null', async () => {
+    const store = memStore();
+    await loadLeaderboard({ fetch: server(), store, now: 0 });
+    const down = vi.fn(async () => { throw new Error('offline'); });
+    const out = await loadLeaderboard({ fetch: down, store, now: 7 * HOUR });
+    expect(out).toMatchObject({ stale: true, fetchedAt: 0 });
+    expect(out.rows).toHaveLength(3);
+    expect(await loadLeaderboard({ fetch: down, store: memStore(), now: 7 * HOUR })).toBeNull();
+  });
+  it('dopo un errore niente nuove richieste per 30 minuti', async () => {
+    const store = memStore();
+    await loadLeaderboard({ fetch: server(), store, now: 0 });
+    const down = vi.fn(async () => { throw new Error('offline'); });
+    await loadLeaderboard({ fetch: down, store, now: 7 * HOUR });
+    const n = down.mock.calls.length;
+    const again = await loadLeaderboard({ fetch: down, store, now: 7 * HOUR + 29 * 60_000 });
+    expect(down.mock.calls.length).toBe(n);
+    expect(again.stale).toBe(true);
+    await loadLeaderboard({ fetch: server(), store, now: 7 * HOUR + 30 * 60_000 });
+    const ok = await loadLeaderboard({ fetch: server(), store, now: 7 * HOUR + 31 * 60_000 });
+    expect(ok.stale).toBeUndefined();
+    expect(ok.fetchedAt).toBe(7 * HOUR + 30 * 60_000);
   });
 });

@@ -16,15 +16,16 @@ const valid = (json) => {
 async function loadCatalog({ fetch, store, bundledPath, now = Date.now() }) {
   const bundled = valid(JSON.parse(fs.readFileSync(bundledPath, 'utf8')));
   if (!bundled) throw new Error('catalogo incluso non valido');
-  const notOlder = (c) => c && c.updated >= bundled.updated;
+  const cached = valid(store.get(CACHE_KEY)?.catalog);
+  // Un catalogo remoto non sostituisce uno più recente (inclusa o cache).
+  const floor = cached && cached.updated > bundled.updated ? cached.updated : bundled.updated;
 
   const remote = valid(await fetchJson(CATALOG_URL, { maxBytes: MAX_BYTES, fetch }));
-  if (notOlder(remote)) {
+  if (remote && remote.updated >= floor) {
     store.set(CACHE_KEY, { catalog: remote, fetchedAt: now });
     return { catalog: remote, source: 'remote', updated: remote.updated };
   }
-  const cached = valid(store.get(CACHE_KEY)?.catalog);
-  if (notOlder(cached)) return { catalog: cached, source: 'cache', updated: cached.updated };
+  if (cached && cached.updated >= bundled.updated) return { catalog: cached, source: 'cache', updated: cached.updated };
   return { catalog: bundled, source: 'bundled', updated: bundled.updated };
 }
 

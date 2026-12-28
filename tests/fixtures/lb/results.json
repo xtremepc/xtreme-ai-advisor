@@ -53,6 +53,15 @@
       "file_gb": null,
       "min_vram_gb": null,
       "min_unified_gb": null
+    },
+    {
+      "model": "Qwen4 NoFile Q4_K_M (llama.cpp, high)",
+      "base_model": "Qwen4-35B-A3B",
+      "quant": "Q4_K_M",
+      "engine": "llama.cpp",
+      "file_gb": null,
+      "min_vram_gb": 30.5,
+      "min_unified_gb": 42.4
     }
   ]
 }

@@ -47,6 +47,14 @@
       "index": 62.9,
       "rank": 38,
       "status": "official"
+    },
+    {
+      "key": "nofile-q4",
+      "model": "Qwen4 NoFile Q4_K_M (llama.cpp, high)",
+      "base_model": "Qwen4-35B-A3B",
+      "index": 50.0,
+      "rank": 80,
+      "status": "official"
     }
   ],
   "unranked": []
