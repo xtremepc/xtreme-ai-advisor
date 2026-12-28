@@ -68,7 +68,7 @@ numeri (memoria, punteggi, quantizzazione) stanno un clic più in là.
 - Repository GitHub nell'organizzazione xtremepc; dato che gli altri quattro sono pubblici,
   nessun dato privato (email, percorsi /Users/, host interni) nei file e nei commit.
 - Grafica: logo XTREMELAB, accento rosso #C1272D (l'autore non vuole l'arancio), nella stessa
-  famiglia visiva di Xtreme Monitor (fondo scuro, schede, tipografia). L'autore ha chiesto di
+  famiglia visiva di Xtreme Monitor (alluminio chiaro, pannelli, carattere Archivo). L'autore ha chiesto di
   procedere fino alla pubblicazione senza fermarsi: niente giro di proposte grafiche.
 - Licenza: adattata da quella di Xtreme Monitor, titolare «Xtreme Pc s.a.s. di Ferrero Carlo
   & C.». In più dice che i modelli sono di terzi, con le loro licenze, e che i consigli sono
