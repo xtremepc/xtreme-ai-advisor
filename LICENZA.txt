@@ -40,7 +40,7 @@ il Software e cancellalo.
    Chromium (licenza MIT e altre licenze open source) e il carattere Archivo (SIL Open Font
    License 1.1, il cui testo è incluso nel Software). I modelli consigliati appartengono ai
    rispettivi autori e hanno la licenza indicata nella loro scheda su Hugging Face: il Titolare non
-   li distribuisce. L'elenco completo è nel file THIRD-PARTY-NOTICES.txt.
+   li distribuisce e il Software non li scarica né li installa. L'elenco completo è nel file THIRD-PARTY-NOTICES.txt.
 
 5. NATURA INDICATIVA DEI CONSIGLI
    Il Software legge l'hardware del computer e consiglia i modelli di intelligenza artificiale
@@ -49,8 +49,10 @@ il Software e cancellalo.
    modello consigliato funzioni, né con quale velocità o qualità, sul tuo computer.
 
 6. USO DEI MODELLI
-   Scaricare e usare un modello è una tua decisione e resta soggetto alla licenza del suo autore:
-   controllala prima di usarlo, soprattutto per scopi professionali.
+   Il Software indica il modello, il collegamento alla sua scheda su Hugging Face e il nome del
+   file: non scarica né installa nulla. Scaricare e usare un modello è una tua decisione e resta
+   soggetto alla licenza del suo autore: controllala prima di usarlo, soprattutto per scopi
+   professionali.
 
 7. ASSENZA DI GARANZIA
    Il Software è fornito gratuitamente «così com'è», senza garanzie di alcun tipo, espresse o
@@ -69,10 +71,13 @@ il Software e cancellalo.
    Il Software non chiede account, non raccoglie dati personali e non invia al Titolare né ad
    altri nessuna informazione sul computer: l'hardware si legge e si valuta solo sul computer.
    Per funzionare il Software fa soltanto richieste in lettura (GET) a:
-   a) il sito del Titolare, https://xtremepc.it/ai-advisor/version.json (nuova versione) e
+   a) il sito del Titolare: https://xtremepc.it/ai-advisor/version.json (nuova versione) e
       https://xtremepc.it/ai-advisor/catalogo.json (catalogo dei modelli);
-   b) Hugging Face, per i dati della classifica pubblica OpenEvals e per verificare che le
-      schede dei modelli esistano ancora.
+   b) Hugging Face: i file index.json, results.json e speed.json della classifica pubblica
+      OpenEvals (https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard/resolve/main/)
+      e l'API pubblica https://huggingface.co/api/models/<modello>, per verificare che la scheda
+      di un modello esista ancora.
+   Non vengono usati account, chiavi di accesso o token.
    In queste richieste viaggiano solo i dati tecnici necessari (per esempio l'indirizzo IP del
    computer, che ogni collegamento a internet comunica, e la versione del Software). Le pagine
    web (sito del Titolare, Hugging Face) si aprono nel browser solo quando premi il relativo

@@ -1,0 +1,48 @@
+name: Pacchetti
+
+# Pacchetti di Xtreme AI Advisor: zip e portable per Windows, .dmg (arm64, x64, universale) per Mac.
+# scripts/check-dist.mjs (predist:win|mac) ferma la build se manca il catalogo o non è valido.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run test:e2e
+      - run: npm run dist:win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xtreme-ai-advisor-windows
+          path: |
+            release/Xtreme-AI-Advisor-*-win-x64.zip
+            release/Xtreme-AI-Advisor-*-win-x64-portable.exe
+          if-no-files-found: error
+
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run dist:mac
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xtreme-ai-advisor-mac
+          path: release/*.dmg
+          if-no-files-found: error
