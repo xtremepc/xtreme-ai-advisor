@@ -11,12 +11,20 @@
   <div class="app">
     <aside class="side">
       <div class="brand"><img class="brand-logo" src="img/logo-xtreme.png" alt="Xtreme" width="73" height="16"><span class="brand-word">AI Advisor</span></div>
+      <nav class="nav" data-i18n-label="nav.label">
+        <button type="button" class="nav-item" data-nav="advice" data-i18n="nav.advice"></button>
+        <button type="button" class="nav-item" data-nav="all" data-i18n="nav.all"></button>
+        <button type="button" class="nav-item" data-nav="pc" data-i18n="nav.pc"></button>
+        <button type="button" class="nav-item" data-nav="settings" data-i18n="nav.settings"></button>
+      </nav>
+      <div class="side-foot">
+        <button type="button" class="update-note" id="update" hidden></button>
+        <p class="side-status" id="status" role="status"></p>
+      </div>
     </aside>
-    <main class="main" id="view">
-      <h1 class="view-title" data-i18n="app.title"></h1>
-      <p class="view-sub" data-i18n="app.tagline"></p>
-    </main>
+    <main class="main" id="view"></main>
   </div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden><span class="toast-text"></span></div>
   <script src="app.js"></script>
 </body>
 </html>

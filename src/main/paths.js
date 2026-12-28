@@ -36,4 +36,24 @@ function resolveBundledData({ isPackaged, resourcesPath, appRoot }) {
   return isPackaged ? path.join(resourcesPath, 'data') : path.join(appRoot, 'data');
 }
 
-module.exports = { resolveDataDir, resolveBundledData, isWritable, DATA_DIR_NAME };
+// LICENZA.txt: sul Mac in `resourcesPath` (extraResources), su Windows accanto all'exe (extraFiles; nel portable
+// nella cartella temporanea in cui si estrae, che è quella dell'exe), in sviluppo nella cartella del progetto.
+function licenseCandidates({ isPackaged, platform, resourcesPath, execPath, appRoot }) {
+  if (!isPackaged) return [path.join(appRoot, 'LICENZA.txt')];
+  const p = platform === 'win32' ? path.win32 : path;
+  const both = [p.join(resourcesPath, 'LICENZA.txt'), p.join(p.dirname(execPath), 'LICENZA.txt')];
+  return platform === 'win32' ? both.reverse() : both;
+}
+
+// Testo della licenza (il primo file che si legge) oppure null. Non lancia mai.
+function readLicenseText(candidates, readFile = (f) => fs.readFileSync(f, 'utf8')) {
+  for (const file of candidates) {
+    try {
+      const text = readFile(file);
+      if (typeof text === 'string' && text.trim()) return text;
+    } catch { /* prossimo */ }
+  }
+  return null;
+}
+
+module.exports = { resolveDataDir, resolveBundledData, licenseCandidates, readLicenseText, isWritable, DATA_DIR_NAME };

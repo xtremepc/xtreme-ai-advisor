@@ -4,7 +4,7 @@ import { describe, it, expect, vi } from 'vitest';
 
 const require = createRequire(import.meta.url);
 const { createAdvisor } = require('../../src/main/advisor');
-const { createFake, PROFILE } = require('../../src/main/fake');
+const { createFake, PROFILE, CATALOG, LB_ROWS } = require('../../src/main/fake');
 const { validateCatalog } = require('../../src/shared/catalog-schema');
 const fs = require('node:fs');
 
@@ -71,17 +71,27 @@ describe('refresh', () => {
 });
 
 describe('dati finti', () => {
-  it('risultato completo e realistico dalla pipeline vera', async () => {
-    const fake = createFake({ bundledPath });
+  it('risultato completo e realistico dalla pipeline vera, in tutte le categorie', async () => {
+    const fake = createFake();
     const d = await fake.getData();
     expect(d.fake).toBe(true);
     expect(d.status).toMatchObject({ catalogSource: 'bundled', lbStale: false });
     expect(d.status.lbFetchedAt).toBeGreaterThan(0);
-    // classifica finta: il piccolo (7,2 GB) ci sta nei 12 GB, gli altri sono «più lento»
+    expect(d.categories.map((c) => c.id)).toEqual(['agents', 'chat', 'vision', 'image', 'video', 'voice']);
+    // classifica finta: L4 (10,8 GB) ci sta nei 12 GB ed è nuova; L1 e L2 sono «più lento»
     expect(d.recommendations.agents.best).toMatchObject({ scoreKind: 'leaderboard', fit: 'ok', model: { isNew: true } });
-    expect(d.recommendations.chat.best).not.toBeNull();
-    expect(d.recommendations.image).toMatchObject({ best: null, reason: 'none' }); // 14 GB > 12: «nessun adatto», non lista muta
-    expect(d.recommendations.image.all.length).toBeGreaterThan(0);
+    expect(d.recommendations.agents.alternatives).toHaveLength(2);
+    for (const id of ['chat', 'vision', 'image', 'voice']) {
+      expect(d.recommendations[id]).toMatchObject({ reason: 'ok', best: { fit: 'ok' } });
+    }
+    expect(d.recommendations.chat.best.model.hf.downloads).toBeGreaterThan(0);
+    expect(d.recommendations.video).toMatchObject({ best: null, reason: 'none' }); // 16 GB > 12: «nessun adatto», non lista muta
+    expect(d.recommendations.video.all.length).toBeGreaterThan(0);
     expect(await fake.refresh()).toMatchObject({ fake: true });
+  });
+
+  it('i nomi dei modelli finti sono generici', () => {
+    for (const m of CATALOG.models) expect(m.name).toMatch(/^Modello di prova/);
+    for (const r of LB_ROWS) expect(r.baseModel).toMatch(/^Modello di prova/);
   });
 });

@@ -1,6 +1,6 @@
 const path = require('node:path');
 const { app, BrowserWindow, Menu, session, shell } = require('electron');
-const { resolveDataDir, resolveBundledData } = require('./paths');
+const { resolveDataDir, resolveBundledData, licenseCandidates, readLicenseText } = require('./paths');
 const { registerAppIpc } = require('./ipc');
 const { isAllowedExternal } = require('./links');
 const { createStore } = require('./store');
@@ -143,7 +143,13 @@ if (!app.requestSingleInstanceLock()) {
       offline: fakeMode,
       headers: { 'User-Agent': `XtremeAIAdvisor/${app.getVersion()}` },
     });
-    registerAppIpc({ store, sources: fakeMode ? createFake() : realSources, updater });
+    const licenseFiles = licenseCandidates({
+      isPackaged: app.isPackaged, platform: process.platform, resourcesPath: process.resourcesPath,
+      execPath: process.execPath, appRoot: path.join(__dirname, '..', '..'),
+    });
+    registerAppIpc({
+      store, sources: fakeMode ? createFake() : realSources, updater, readLicense: () => readLicenseText(licenseFiles),
+    });
     // Nessun permesso alla pagina (microfono, posizione, notifiche...): non ne serve nessuno.
     session.defaultSession.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
     createWindow();

@@ -60,4 +60,24 @@ test.describe.serial('test di fumo', () => {
     expect(await page.evaluate(() => window.xa.openExternal('https://example.com/'))).toBe(false);
     expect(await page.evaluate(() => window.xa.openExternal('http://huggingface.co/'))).toBe(false);
   });
+
+  test('le viste: consigli, scheda, tutti i modelli, il tuo PC, impostazioni', async () => {
+    expect(await page.locator('.cat').count()).toBe(6);
+    expect(await page.locator('.brief .mem-kind').textContent()).toBe('scheda video');
+    expect(await page.locator('.side-status').textContent()).toContain('Offline: catalogo del');
+    await page.click('.cat[data-cat="chat"] .winner .btn-dark');
+    expect(await page.locator('.view-title').textContent()).toBe('Modello di prova B');
+    expect(await page.locator('.file-name').textContent()).toBe('modello-prova-b-Q4_K_M.gguf');
+    await page.click('.back');
+    expect(await page.locator('.cat').count()).toBe(6);
+    await page.click('[data-nav="all"]');
+    expect(await page.locator('input.fit-only').isChecked()).toBe(true);
+    await page.click('[data-nav="pc"]');
+    expect(await page.locator('.view-pc').textContent()).toContain('NVIDIA GeForce RTX 4070');
+    await page.click('[data-nav="settings"]');
+    await page.click('text=Leggi la licenza');
+    expect(await page.locator('dialog .license-text').textContent()).toContain('XTREME AI ADVISOR');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('dialog'), null, { polling: 100, timeout: 5000 });
+  });
 });

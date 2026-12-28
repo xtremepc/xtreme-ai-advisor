@@ -16,9 +16,9 @@ function sanitizePrefs(p) {
   return { language: LANGS.includes(raw.language) ? raw.language : null };
 }
 
-// Canali dell'app. readLicense è ancora vuoto (null): lo riempie un task successivo.
-// sources = { getProfile, getData, refresh } sostituisce gli stub (dati veri o finti).
-function registerAppIpc({ store, sources = {}, updater = null }) {
+// Canali dell'app. sources = { getProfile, getData, refresh } sostituisce gli stub (dati veri o finti).
+// readLicense() → testo di LICENZA.txt oppure null (la pagina mostra un messaggio).
+function registerAppIpc({ store, sources = {}, updater = null, readLicense = null }) {
   const stub = async () => null;
   registerIpc({
     getProfile: sources.getProfile || stub,
@@ -28,7 +28,10 @@ function registerAppIpc({ store, sources = {}, updater = null }) {
       if (!updater) return null;
       try { return await updater.check(); } catch { return null; }
     },
-    readLicense: stub,
+    readLicense: async () => {
+      if (!readLicense) return null;
+      try { return await readLicense(); } catch { return null; }
+    },
     version: () => app.getVersion(),
     getPrefs: () => sanitizePrefs({ language: store.get('language') }),
     setPrefs: (p) => {

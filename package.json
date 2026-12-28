@@ -9,7 +9,8 @@
     "test:e2e": "npm run build && playwright test",
     "icon": "node scripts/make-icon.mjs",
     "dist:mac": "npm run build && electron-builder --mac --publish never",
-    "dist:win": "npm run build && electron-builder --win --publish never"
+    "dist:win": "npm run build && electron-builder --win --publish never",
+    "schermate": "npm run build && node scripts/schermate.mjs"
   },
   "license": "UNLICENSED",
   "description": "Xtreme AI Advisor",
