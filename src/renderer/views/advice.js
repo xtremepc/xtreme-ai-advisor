@@ -1,6 +1,6 @@
 // Consigli: la fascia «Il tuo PC in breve» e una griglia di riquadri, uno per categoria, col migliore in grande.
 import { h, button, viewHead, fitBadge } from '../dom.js';
-import { fmtGb, fmtGbParts, fmtScore, fmtDate, categoryName, hfLink, mainGpu, withEstimate, needOf } from '../format.js';
+import { fmtGb, fmtGbParts, fmtScore, fmtDate, categoryName, hfLink, mainGpu, withEstimate, needOf, scoreSourceOf } from '../format.js';
 
 // Cifra grande della memoria per i modelli con il suo tipo (usata anche in «Il tuo PC»).
 export function memoryFigure(ctx, cls = 'mem') {
@@ -58,8 +58,8 @@ function briefBand(ctx) {
 }
 
 function sourceText(pick, t, lang) {
-  const s = pick.model.scoreSource;
-  if (!s || !s.name) return null;
+  const s = scoreSourceOf(pick);
+  if (!s) return null;
   return s.date ? t('score.sourceDate', { name: s.name, date: fmtDate(s.date, t, lang) }) : t('score.source', { name: s.name });
 }
 
@@ -74,7 +74,6 @@ function winner(ctx, cat, pick) {
   const box = h('div', 'winner');
   const top = h('div', 'winner-top');
   top.append(h('span', 'winner-label', t('advice.best')));
-  if (pick.model.isNew) top.append(h('span', 'tag-new', t('model.new')));
   const name = h('p', 'winner-name', pick.model.name);
   const meta = h('div', 'winner-meta');
   meta.append(fitBadge(t, pick.fit), h('span', 'winner-score', t('score.value', { score: fmtScore(pick.score, t, lang) })));
@@ -119,6 +118,14 @@ function noneBox(ctx, rec) {
   return box;
 }
 
+// Modelli nuovi della classifica che ci stanno: mai consigliati (nessun file verificato), una riga discreta
+// porta a «Tutti i modelli» dove compaiono con la loro etichetta.
+function newLine(ctx, cat, rec, tile) {
+  const n = rec && Array.isArray(rec.all) ? rec.all.filter((p) => p.model.isNew && p.fit === 'ok').length : 0;
+  if (!n) return;
+  tile.append(button('link-btn cat-new', ctx.t(n === 1 ? 'advice.newInLeaderboard.one' : 'advice.newInLeaderboard', { n }), () => ctx.showAll(cat.id)));
+}
+
 function categoryTile(ctx, cat, rec) {
   const { t, lang } = ctx;
   const tile = h('article', 'cat');
@@ -129,11 +136,13 @@ function categoryTile(ctx, cat, rec) {
   if (!rec || !rec.best) {
     tile.classList.add('is-none');
     tile.append(noneBox(ctx, rec));
+    newLine(ctx, cat, rec, tile);
     return tile;
   }
   tile.append(winner(ctx, cat, rec.best));
   if (rec.reason === 'slowOnly') tile.append(h('p', 'cat-why', t('advice.slow.why')));
   if (rec.alternatives && rec.alternatives.length) tile.append(alternatives(ctx, cat, rec.alternatives));
+  newLine(ctx, cat, rec, tile);
   return tile;
 }
 

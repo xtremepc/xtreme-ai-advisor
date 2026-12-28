@@ -14,13 +14,15 @@ const PROFILE = {
   notes: [],
 };
 
-// Righe nella forma di loadLeaderboard (valori finti). l3 e l5 sono abbinate al catalogo, le altre sono «nuove».
+// Righe nella forma di loadLeaderboard (valori finti). l3, l5 e l6 sono abbinate al catalogo, le altre sono «nuove»
+// (solo in «Tutti i modelli», mai consigliate).
 const FAKE_FETCHED_AT = Date.parse('2026-12-28T08:00:00Z');
 const LB_ROWS = [
   { key: 'lb-l1', model: 'Modello di prova L1 35B UD-Q2_K_XL', baseModel: 'Modello di prova L1 35B', quant: 'UD-Q2_K_XL', fileGb: 27.7, minVramGb: 23.1, minUnifiedGb: 34.9, index: 52.1, rank: 61, tokS: 85.1 },
   { key: 'lb-l2', model: 'Modello di prova L2 20B Q4_K_XL', baseModel: 'Modello di prova L2 20B', quant: 'UD-Q4_K_XL', fileGb: 11.6, minVramGb: 14, minUnifiedGb: 15, index: 45.6, rank: 75, tokS: 37.1 },
   { key: 'lb-l4', model: 'Modello di prova L4 14B Q4_K_M', baseModel: 'Modello di prova L4 14B', quant: 'Q4_K_M', fileGb: 8.9, minVramGb: 10.8, minUnifiedGb: 12, index: 41.2, rank: 96, tokS: 52.4 },
   { key: 'lb-l3', model: 'Modello di prova A Q4_K_M', baseModel: 'Modello di prova A', quant: 'Q4_K_M', fileGb: 5.1, minVramGb: 7.2, minUnifiedGb: 8.4, index: 38.4, rank: 112, tokS: 74.3 },
+  { key: 'lb-l6', model: 'Modello di prova N Q4_K_M', baseModel: 'Modello di prova N', quant: 'Q4_K_M', fileGb: 7.4, minVramGb: 9.2, minUnifiedGb: 10, index: 34.6, rank: 131, tokS: 61.8 },
   { key: 'lb-l5', model: 'Modello di prova C Q8_0', baseModel: 'Modello di prova C', quant: 'Q8_0', fileGb: 4.3, minVramGb: 5.6, minUnifiedGb: 6, index: 30.2, rank: 160, tokS: 110.6 },
 ];
 
@@ -63,6 +65,10 @@ const CATALOG = {
     model('modello-prova-c', 'Modello di prova C', ['agents', 'chat'], {
       license: 'mit', it: 'Modello di prova piccolo: va bene anche su PC modesti.', en: 'Small test model: fine on modest PCs too.',
       variants: [v('Q8_0', 'modello-prova-c-Q8_0.gguf', 4.3, 5.6, 6, 47, { lbKey: 'lb-l5' })],
+    }),
+    model('modello-prova-n', 'Modello di prova N', ['agents'], {
+      it: 'Modello di prova: pensato per gli agenti e gli strumenti.', en: 'Test model: built for agents and tools.',
+      variants: [v('Q4_K_M', 'modello-prova-n-Q4_K_M.gguf', 7.4, 9.2, 10, 50, { lbKey: 'lb-l6' })],
     }),
     model('modello-prova-d', 'Modello di prova D 70B', ['chat'], {
       license: 'other', commercial: false, it: 'Modello di prova grande: serve molta memoria.', en: 'Large test model: needs a lot of memory.',

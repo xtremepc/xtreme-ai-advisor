@@ -140,5 +140,7 @@
   "update.available": "È uscita la versione {version}.",
   "update.open": "Scaricala da xtremepc.it",
   "dialog.close": "Chiudi",
-  "all.catalogScale": "Valutati dal catalogo: punteggio su un'altra scala"
+  "all.catalogScale": "Valutati dal catalogo: punteggio su un'altra scala",
+  "advice.newInLeaderboard.one": "1 modello nuovo in classifica ci sta: vedilo in «Tutti i modelli»",
+  "advice.newInLeaderboard": "{n} modelli nuovi in classifica ci stanno: vedili in «Tutti i modelli»"
 }

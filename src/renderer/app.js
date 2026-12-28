@@ -44,6 +44,7 @@ function ctx() {
   return {
     t: i18n.t, lang: i18n.lang, data: state.data, xa, state, toast,
     nav: (view) => show(view),
+    showAll: (catId) => { state.all = { ...(state.all || defaultAllState(state.data)), cat: catId }; show('all'); },
     openModel: (pick, catId) => { state.detail = { pick, catId, from: state.view }; state.view = 'model'; render(true); },
     back: () => { state.view = (state.detail && state.detail.from) || 'advice'; state.detail = null; render(true); },
     rerender: () => render(false),
@@ -69,7 +70,7 @@ function body() {
 function render(focus = false) {
   const scroll = viewEl.scrollTop;
   const active = document.activeElement;
-  const keep = !focus && active && viewEl.contains(active) ? (active.dataset.cat || active.className) : null;
+  const keep = !focus && active && viewEl.contains(active) ? (active.dataset.focusKey || null) : null;
   viewEl.replaceChildren(body());
   const current = state.view === 'model' ? (state.detail && state.detail.from) : state.view;
   document.querySelectorAll('[data-nav]').forEach((b) => {
@@ -81,12 +82,15 @@ function render(focus = false) {
     if (title) title.focus({ preventScroll: true });
   } else {
     viewEl.scrollTop = scroll;
-    if (keep) {
-      const again = [...viewEl.querySelectorAll('button, input')].find((el) => (el.dataset.cat || el.className) === keep);
-      if (again) again.focus({ preventScroll: true });
-    }
+    if (keep) focusKey(keep);
   }
   paintSide();
+}
+
+// Fuoco a un controllo della vista per la sua chiave stabile (data-focus-key), dopo un ridisegno.
+function focusKey(key) {
+  const el = [...viewEl.querySelectorAll('[data-focus-key]')].find((e) => e.dataset.focusKey === key);
+  if (el) el.focus({ preventScroll: true });
 }
 
 function show(view) {
@@ -101,7 +105,8 @@ function paintSide() {
   const parts = [];
   if (d && d.status) parts.push(statusText(d.status, t, lang));
   if (d && d.fake) parts.push(t('status.fake'));
-  statusEl.textContent = parts.join(' · ');
+  const status = parts.join(' · ');
+  if (statusEl.textContent !== status) statusEl.textContent = status; // role=status: si annuncia solo se cambia
   const u = state.update;
   updateBtn.hidden = !(u && u.available);
   if (!updateBtn.hidden) {
@@ -111,6 +116,8 @@ function paintSide() {
 }
 
 async function load(force) {
+  // «Aggiorna i dati» si disattiva durante l'aggiornamento e perde il fuoco: alla fine glielo si ridà.
+  const fromRefresh = !!(force && document.activeElement && document.activeElement.dataset.focusKey === 'refresh');
   if (force) { state.refreshing = true; render(false); }
   let d = null;
   try { d = await (force ? xa.refresh() : xa.getData()); } catch { d = null; }
@@ -125,6 +132,7 @@ async function load(force) {
     state.data = { error: 'profile' };
   }
   render(false);
+  if (fromRefresh) focusKey('refresh');
   if (force) toast(i18n.t(d && !d.error ? 'settings.refreshed' : 'settings.refreshFailed'));
 }
 

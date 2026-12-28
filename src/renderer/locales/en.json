@@ -140,5 +140,7 @@
   "update.available": "Version {version} is out.",
   "update.open": "Get it from xtremepc.it",
   "dialog.close": "Close",
-  "all.catalogScale": "Rated by the catalogue: score on a different scale"
+  "all.catalogScale": "Rated by the catalogue: score on a different scale",
+  "advice.newInLeaderboard.one": "1 new leaderboard model fits: see it in “All models”",
+  "advice.newInLeaderboard": "{n} new leaderboard models fit: see them in “All models”"
 }

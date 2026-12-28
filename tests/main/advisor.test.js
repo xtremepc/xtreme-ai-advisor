@@ -78,9 +78,10 @@ describe('dati finti', () => {
     expect(d.status).toMatchObject({ catalogSource: 'bundled', lbStale: false });
     expect(d.status.lbFetchedAt).toBeGreaterThan(0);
     expect(d.categories.map((c) => c.id)).toEqual(['agents', 'chat', 'vision', 'image', 'video', 'voice']);
-    // classifica finta: L4 (10,8 GB) ci sta nei 12 GB ed è nuova; L1 e L2 sono «più lento»
-    expect(d.recommendations.agents.best).toMatchObject({ scoreKind: 'leaderboard', fit: 'ok', model: { isNew: true } });
-    expect(d.recommendations.agents.alternatives).toHaveLength(2);
+    // classifica finta: A (abbinato, 38,4) vince; L4 ci sta ma è nuovo → solo in all, mai consigliato
+    expect(d.recommendations.agents.best).toMatchObject({ scoreKind: 'leaderboard', fit: 'ok', model: { id: 'modello-prova-a' } });
+    expect(d.recommendations.agents.alternatives.map((p) => p.model.id)).toEqual(['modello-prova-n', 'modello-prova-c']);
+    expect(d.recommendations.agents.all.some((p) => p.model.isNew && p.fit === 'ok')).toBe(true);
     for (const id of ['chat', 'vision', 'image', 'voice']) {
       expect(d.recommendations[id]).toMatchObject({ reason: 'ok', best: { fit: 'ok' } });
     }

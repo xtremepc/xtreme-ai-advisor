@@ -72,9 +72,17 @@ test.describe.serial('test di fumo', () => {
     expect(await page.locator('.cat').count()).toBe(6);
     await page.click('[data-nav="all"]');
     expect(await page.locator('input.fit-only').isChecked()).toBe(true);
+    // dopo il ridisegno il fuoco resta sul controllo usato (data-focus-key)
+    await page.focus('.seg-btn[data-cat="voice"]');
+    await page.keyboard.press('Enter');
+    expect(await page.evaluate(() => document.activeElement.dataset.focusKey)).toBe('cat-voice');
     await page.click('[data-nav="pc"]');
     expect(await page.locator('.view-pc').textContent()).toContain('NVIDIA GeForce RTX 4070');
     await page.click('[data-nav="settings"]');
+    // «Aggiorna i dati»: alla fine il fuoco torna sul pulsante
+    await page.focus('.btn-refresh');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => !document.querySelector('.btn-refresh').disabled && document.activeElement.dataset.focusKey === 'refresh', null, { polling: 100, timeout: 5000 });
     await page.click('text=Leggi la licenza');
     expect(await page.locator('dialog .license-text').textContent()).toContain('XTREME AI ADVISOR');
     await page.keyboard.press('Escape');

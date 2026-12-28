@@ -75,6 +75,14 @@ export function mainGpu(profile) {
   return dedicated[0] || gpus[0] || null;
 }
 
+// Fonte del punteggio mostrato: con l'indice della classifica è la classifica, non la fonte del catalogo.
+const LB_SOURCE = { name: 'OpenEvals local-llm-leaderboard', date: null };
+export function scoreSourceOf(pick) {
+  if (pick && pick.scoreKind === 'leaderboard') return LB_SOURCE;
+  const s = pick && pick.model && pick.model.scoreSource;
+  return s && s.name ? s : null;
+}
+
 // «7,2 GB (stima)» quando la variante è una stima.
 export function withEstimate(text, estimate, t) {
   return estimate ? `${text} (${t('estimate')})` : text;

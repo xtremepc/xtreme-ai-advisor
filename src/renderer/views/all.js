@@ -21,6 +21,7 @@ export function renderAll(ctx) {
   for (const cat of data.categories || []) {
     const b = button('seg-btn', categoryName(cat, t, lang), () => { st.cat = cat.id; ctx.rerender(); });
     b.dataset.cat = cat.id;
+    b.dataset.focusKey = `cat-${cat.id}`;
     b.setAttribute('aria-pressed', String(st.cat === cat.id));
     seg.append(b);
   }
@@ -29,6 +30,7 @@ export function renderAll(ctx) {
   box.type = 'checkbox';
   box.checked = st.fitOnly;
   box.className = 'fit-only';
+  box.dataset.focusKey = 'fit-only';
   box.addEventListener('change', () => { st.fitOnly = box.checked; ctx.rerender(); });
   filter.append(box, h('span', null, t('all.fitOnly')));
   bar.append(seg, filter);

@@ -36,6 +36,7 @@ export function renderSettings(ctx) {
     input.type = 'radio';
     input.name = 'xa-lang';
     input.className = `lang-${value}`;
+    input.dataset.focusKey = `lang-${value}`;
     input.value = value;
     input.checked = pref === value;
     input.addEventListener('change', () => { if (input.checked) ctx.setLanguage(value === 'auto' ? null : value); });
@@ -53,6 +54,7 @@ export function renderSettings(ctx) {
   const refresh = button('btn btn-dark', t(ctx.state.refreshing ? 'settings.refreshing' : 'settings.refresh'), () => ctx.refresh());
   refresh.disabled = !!ctx.state.refreshing;
   refresh.classList.add('btn-refresh');
+  refresh.dataset.focusKey = 'refresh';
   dataSec.append(refresh);
   grid.append(dataSec);
 

@@ -20,12 +20,13 @@ beforeAll(async () => { data = await createFake().getData(); });
 afterEach(() => { document.body.replaceChildren(); });
 
 function makeCtx(d = data, extra = {}) {
-  const calls = { open: [], models: [], nav: [], toasts: [], rerender: 0 };
+  const calls = { open: [], models: [], nav: [], all: [], toasts: [], rerender: 0 };
   const ctx = {
     t, lang: 'it', data: d, calls,
     state: { all: defaultAllState(d), languagePref: null, version: '0.1.0', update: null },
     xa: { openExternal: async (url) => { calls.open.push(url); return true; }, readLicense: async () => null },
     nav: (v) => calls.nav.push(v),
+    showAll: (c) => calls.all.push(c),
     openModel: (pick, catId) => calls.models.push([pick, catId]),
     back: () => {},
     rerender: () => { calls.rerender += 1; },
@@ -128,14 +129,26 @@ describe('Consigli', () => {
     expect(chat.querySelector('.cat-why').textContent).toBe(t('advice.slow.why'));
   });
 
-  it('isNew → «Nuovo in classifica» e «Cerca su Hugging Face»', () => {
+  it('i modelli nuovi della classifica non sono mai consigliati: una riga porta a «Tutti i modelli»', () => {
     const ctx = makeCtx();
     const agents = mount(renderAdvice(ctx)).querySelector('.cat[data-cat="agents"]');
-    expect(agents.querySelector('.tag-new').textContent).toBe('Nuovo in classifica');
-    const search = byText(agents, 'button', 'Cerca su Hugging Face');
-    expect(search).toBeTruthy();
-    search.click();
-    expect(ctx.calls.open[0]).toMatch(/^https:\/\/huggingface\.co\/models\?search=/);
+    expect(agents.querySelector('.winner-name').textContent).toBe('Modello di prova A');
+    expect(agents.querySelector('.winner-src').textContent).toBe('Fonte: OpenEvals local-llm-leaderboard');
+    expect(agents.querySelector('.tag-new')).toBeNull();
+    expect(byText(agents, 'button', 'Cerca su Hugging Face')).toBeUndefined();
+    const line = agents.querySelector('.cat-new');
+    expect(line.textContent).toBe(t('advice.newInLeaderboard.one', { n: 1 }));
+    line.click();
+    expect(ctx.calls.all).toEqual(['agents']);
+    // nessuna riga dove non ci sono modelli nuovi che ci stanno
+    expect(mount(renderAdvice(makeCtx())).querySelector('.cat[data-cat="chat"] .cat-new')).toBeNull();
+  });
+
+  it('isNew in «Tutti i modelli»: etichetta «Nuovo in classifica»', () => {
+    const ctx = makeCtx();
+    const el = mount(renderAll(ctx));
+    const row = [...el.querySelectorAll('tbody tr')].find((tr) => tr.textContent.includes('Modello di prova L4 14B'));
+    expect(row.querySelector('.tag-new').textContent).toBe('Nuovo in classifica');
   });
 
   it('«Dettagli» apre la scheda, «Vedi i dettagli» va a «Il tuo PC»', () => {
@@ -197,7 +210,7 @@ describe('Scheda del modello', () => {
   });
 
   it('modello nuovo senza file: etichetta, ricerca e nessun «Copia»', () => {
-    const pick = data.recommendations.agents.best;
+    const pick = data.recommendations.agents.all.find((p) => p.model.isNew);
     const el = mount(renderModel(makeCtx(), { pick, catId: 'agents' }));
     expect(el.querySelector('.tag-new').textContent).toBe('Nuovo in classifica');
     expect(byText(el, 'button', 'Copia nome file')).toBeUndefined();
@@ -285,6 +298,26 @@ describe('Impostazioni', () => {
     showLicense(makeCtx(data, { xa: { readLicense: async () => 'LICENZA D\'USO' } }));
     await new Promise((r) => setTimeout(r, 0));
     expect(document.querySelector('pre.license-text').textContent).toBe('LICENZA D\'USO');
+  });
+});
+
+describe('testi ostili', () => {
+  it('nome, nota e file del modello restano testo: nessun elemento creato', () => {
+    const evil = '<img src=x onerror=alert(1)>';
+    const d = structuredClone(data);
+    const best = d.recommendations.chat.best;
+    best.model.name = evil;
+    best.model.note = { it: evil, en: evil };
+    best.model.license = evil;
+    best.variant.file = evil;
+    d.recommendations.chat.alternatives[0].model.name = evil;
+    const adv = mount(renderAdvice(makeCtx(d)));
+    expect(adv.querySelector('.cat[data-cat="chat"] .winner-name').textContent).toBe(evil);
+    const model = mount(renderModel(makeCtx(d), { pick: best, catId: 'chat' }));
+    expect(model.querySelector('.view-title').textContent).toBe(evil);
+    expect(model.querySelector('.model-note').textContent).toBe(evil);
+    expect(model.querySelector('.file-name').textContent).toBe(evil);
+    expect(document.querySelectorAll('img')).toHaveLength(0);
   });
 });
 

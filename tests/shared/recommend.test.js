@@ -123,11 +123,38 @@ describe('recommend', () => {
     cat.models = cat.models.filter((m) => !m.categories.includes('voice'));
     expect(run(nv(24), { lb: [], catalog: cat }).voice).toEqual({ best: null, alternatives: [], all: [], reason: 'none' });
   });
-  it('agents: un modello della classifica ci sta → i piccoli del catalogo non compaiono in best/alternatives', () => {
-    const r = run(nv(12)); // mid (11) ci sta; big (22) no
-    expect(r.agents.best).toMatchObject({ model: { name: 'Mid Model', isNew: true }, scoreKind: 'leaderboard', score: 45 });
+  it('agents: un modello abbinato della classifica ci sta → i piccoli del catalogo non compaiono in best/alternatives', () => {
+    const cat = structuredClone(CATALOG);
+    cat.models.push(model('mid-matched', ['agents'], [variant('Q4', 9, 11, 20, 'k-mid')]));
+    const r = run(nv(12), { catalog: cat }); // mid (11) ci sta; big (22) no
+    expect(r.agents.best).toMatchObject({ model: { id: 'mid-matched' }, scoreKind: 'leaderboard', score: 45 });
     expect(r.agents.alternatives).toEqual([]);
     expect(ids(r.agents.all)).toContain('small-chat'); // ma restano in all
+  });
+  it('agents: un modello solo della classifica (isNew) non è mai best né alternativa, solo in all', () => {
+    const r = run(nv(12)); // Mid Model (11, nuovo) ci sta
+    expect(r.agents.best).toMatchObject({ model: { id: 'small-chat' }, scoreKind: 'catalog' });
+    expect([r.agents.best, ...r.agents.alternatives].some((p) => p.model.isNew)).toBe(false);
+    expect(r.agents.all.find((p) => p.model.isNew && p.fit === 'ok')).toMatchObject({ model: { name: 'Mid Model' } });
+  });
+  it('agents: solo modelli nuovi → nessun best (none o slowOnly), ma restano in all', () => {
+    const cat = structuredClone(CATALOG);
+    cat.models = cat.models.filter((m) => !m.categories.includes('agents'));
+    const r = run(nv(24), { catalog: cat });
+    expect(r.agents).toMatchObject({ best: null, alternatives: [], reason: 'none' });
+    expect(r.agents.all.every((p) => p.model.isNew)).toBe(true);
+    expect(r.agents.all).toHaveLength(2);
+  });
+  it('agents: modello con una variante abbinata e una solo-catalogo → solo quella abbinata, ovunque', () => {
+    const cat = structuredClone(CATALOG);
+    cat.models = [model('a', ['agents', 'chat'], [variant('Q4', 5, 7, 55, 'k-mid'), variant('Q8', 8, 10, 61)])];
+    const r = run(nv(24), { catalog: cat });
+    expect(r.agents.best).toMatchObject({ model: { id: 'a' }, variant: { quant: 'Q4' }, scoreKind: 'leaderboard', score: 45 });
+    const inAgents = [r.agents.best, ...r.agents.alternatives, ...r.agents.all].filter((p) => p.model.id === 'a');
+    expect(inAgents.every((p) => p.variant.quant === 'Q4' && p.scoreKind === 'leaderboard')).toBe(true);
+    expect(r.agents.all.filter((p) => p.model.id === 'a')).toHaveLength(1);
+    // fuori da agents la Q8 resta: scala del catalogo
+    expect(r.chat.best).toMatchObject({ model: { id: 'a' }, variant: { quant: 'Q8' }, scoreKind: 'catalog' });
   });
   it('agents: nessun modello della classifica ci sta → i piccoli del catalogo per score', () => {
     const r = run(nv(6)); // mid 11, big 22: nemmeno slow? slowGb = 6+16 = 22 → big slow, ma il catalogo ok vince
@@ -135,9 +162,11 @@ describe('recommend', () => {
     expect(r.agents.best).toMatchObject({ model: { id: 'small-chat' }, scoreKind: 'catalog', variant: { quant: 'Q8' } });
   });
   it('agents: classifica solo slow e catalogo ok → catalogo; nulla ok → slow della classifica', () => {
-    const r = run(nv(2, 32)); // catalogo: small-chat Q4 serve 3 → no; slowGb 18; mid 11 slow, big 22 no
+    const cat = structuredClone(CATALOG);
+    cat.models.push(model('mid-matched', ['agents'], [variant('Q4', 9, 11, 20, 'k-mid')]));
+    const r = run(nv(2, 32), { catalog: cat }); // catalogo: small-chat Q4 serve 3 → no; slowGb 18; mid 11 slow, big 22 no
     expect(r.agents.reason).toBe('slowOnly');
-    expect(r.agents.best).toMatchObject({ fit: 'slow', model: { name: 'Mid Model' } });
+    expect(r.agents.best).toMatchObject({ fit: 'slow', model: { id: 'mid-matched' }, scoreKind: 'leaderboard' });
   });
   it('file più grande del disco libero → diskOk false ma resta consigliato; null se disco ignoto', () => {
     const r = run(nv(16, 32, 5), { lb: [] });

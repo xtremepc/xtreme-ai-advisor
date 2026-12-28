@@ -79,7 +79,10 @@ function representative(picks, split) {
 }
 
 // Sceglie il gruppo ordinato di un esito: in `agents` la scala della classifica vince se ha almeno un modello.
-function pool(picks, fit, split) {
+// I modelli solo della classifica (isNew: nessun file verificato, solo una ricerca) non sono mai best né
+// alternative: restano in `all` con la loro etichetta.
+function pool(allPicks, fit, split) {
+  const picks = allPicks.filter((p) => !p.model.isNew);
   if (!split) return bestPerModel(picks, fit);
   const lb = bestPerModel(picks.filter((p) => p.scoreKind === 'leaderboard'), fit);
   return lb.length ? lb : bestPerModel(picks.filter((p) => p.scoreKind !== 'leaderboard'), fit);
@@ -93,9 +96,15 @@ function recommend(candidates, budget, { diskFreeGb = null, categories = null } 
   const result = {};
   for (const cat of cats) {
     const split = cat.id === 'agents';
+    // In `agents` un modello con almeno una variante abbinata alla classifica si rappresenta solo con quelle:
+    // le sue varianti solo-catalogo si ignorano (un modello, una variante, una scala in tutte e tre le liste).
+    const matched = new Set(split
+      ? candidates.filter((c) => c.categories.includes(cat.id) && isNum(c.lbIndex)).map((c) => c.model.id)
+      : []);
     const picks = [];
     for (const c of candidates) {
       if (!c.categories.includes(cat.id)) continue;
+      if (split && matched.has(c.model.id) && !isNum(c.lbIndex)) continue;
       const useLb = split && isNum(c.lbIndex);
       const score = useLb ? c.lbIndex : c.catalogScore;
       if (!isNum(score)) continue;

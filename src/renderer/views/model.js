@@ -1,6 +1,6 @@
 // Scheda di un modello: memoria richiesta contro la tua, file da scaricare, licenza, punteggio e link.
 import { h, button, viewHead, fitBadge, copyText } from '../dom.js';
-import { fmtGb, fmtScore, fmtDate, fmtCount, fmtNumber, categoryName, modelNote, hfLink, withEstimate, needOf } from '../format.js';
+import { fmtGb, fmtScore, fmtDate, fmtCount, fmtNumber, categoryName, modelNote, hfLink, withEstimate, needOf, scoreSourceOf } from '../format.js';
 
 function section(title, cls = '') {
   const s = h('section', `card ${cls}`.trim());
@@ -74,7 +74,7 @@ export function renderModel(ctx, { pick, catId }) {
 
   // Punteggio
   const score = section(t('model.score'), 'card-score');
-  const s = model.scoreSource;
+  const s = scoreSourceOf(pick);
   const rows = [
     [t(pick.scoreKind === 'leaderboard' ? 'model.scoreLb' : 'model.scoreCatalog'), fmtScore(pick.score, t, lang), 'kv-score'],
     [t('model.source'), s && s.name ? (s.date ? `${s.name}, ${fmtDate(s.date, t, lang)}` : s.name) : na, 'kv-source'],
